@@ -1,0 +1,12 @@
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/bin/Debug/net8.0/EventBus.deps.json
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/bin/Debug/net8.0/EventBus.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/bin/Debug/net8.0/EventBus.pdb
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/EventBus.GeneratedMSBuildEditorConfig.editorconfig
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/EventBus.AssemblyInfoInputs.cache
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/EventBus.AssemblyInfo.cs
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/EventBus.csproj.CoreCompileInputs.cache
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/EventBus.sourcelink.json
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/EventBus.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/refint/EventBus.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/EventBus.pdb
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/EventBus/obj/Debug/net8.0/ref/EventBus.dll

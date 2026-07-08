@@ -1,0 +1,12 @@
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/bin/Debug/net8.0/Common.deps.json
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/bin/Debug/net8.0/Common.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/bin/Debug/net8.0/Common.pdb
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/Common.GeneratedMSBuildEditorConfig.editorconfig
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/Common.AssemblyInfoInputs.cache
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/Common.AssemblyInfo.cs
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/Common.csproj.CoreCompileInputs.cache
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/Common.sourcelink.json
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/Common.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/refint/Common.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/Common.pdb
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Common/obj/Debug/net8.0/ref/Common.dll

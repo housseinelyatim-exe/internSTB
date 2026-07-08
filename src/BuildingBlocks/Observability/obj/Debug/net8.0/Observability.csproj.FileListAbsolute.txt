@@ -1,0 +1,12 @@
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/bin/Debug/net8.0/Observability.deps.json
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/bin/Debug/net8.0/Observability.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/bin/Debug/net8.0/Observability.pdb
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/Observability.GeneratedMSBuildEditorConfig.editorconfig
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/Observability.AssemblyInfoInputs.cache
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/Observability.AssemblyInfo.cs
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/Observability.csproj.CoreCompileInputs.cache
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/Observability.sourcelink.json
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/Observability.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/refint/Observability.dll
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/Observability.pdb
+/home/houssein/Desktop/internSTB/src/BuildingBlocks/Observability/obj/Debug/net8.0/ref/Observability.dll

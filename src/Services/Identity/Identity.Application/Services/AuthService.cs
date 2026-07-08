@@ -44,4 +44,18 @@ public class AuthService
             Role = user.Role
         };
     }
+
+    public async Task<AuthResponse> LoginAsync(LoginRequest request)
+    {
+        var user = await _userRepository.GetByEmailAsync(request.Email);
+        if (user is null || !_passwordHasher.Verify(request.Password, user.PasswordHash))
+            throw new UnauthorizedAccessException("Invalid email or password.");
+        var token = _jwtTokenGenerator.GenerateToken(user);
+        return new AuthResponse
+        {
+            Token = token,
+            Email = user.Email,
+            Role = user.Role
+        };
+    }
 }

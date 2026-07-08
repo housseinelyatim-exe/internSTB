@@ -1,11 +1,8 @@
 namespace Identity.Domain;
 
-public class Role
+public enum Role
 {
-    public enum Role
-    {
-        Admin,
-        Department,
-        Intern
-    }
+    Admin,
+    Department,
+    Intern
 }

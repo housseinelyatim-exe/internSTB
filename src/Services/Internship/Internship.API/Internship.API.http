@@ -1,0 +1,6 @@
+@Internship.API_HostAddress = http://localhost:5141
+
+GET {{Internship.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

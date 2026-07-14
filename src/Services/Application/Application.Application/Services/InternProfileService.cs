@@ -21,6 +21,13 @@ public class InternProfileService
 
     public async Task<ProfileResponse> UpsertAsync(UpdateProfileRequest request, Guid internId)
     {
+        var hasNationalId = !string.IsNullOrWhiteSpace(request.NationalIdNumber);
+        var hasPassport = !string.IsNullOrWhiteSpace(request.PassportNumber);
+
+        if (hasNationalId == hasPassport)
+            throw new InvalidOperationException(
+                "Provide exactly one of NationalIdNumber (local students) or PassportNumber (international students).");
+
         var profile = await _repository.GetByInternIdAsync(internId);
 
         if (profile is null)
@@ -30,6 +37,10 @@ public class InternProfileService
                 Id = Guid.NewGuid(),
                 InternId = internId,
                 FullName = request.FullName,
+                NationalIdNumber = request.NationalIdNumber,
+                PassportNumber = request.PassportNumber,
+                School = request.School,
+                EducationLevel = request.EducationLevel,
                 Skills = request.Skills,
                 UpdatedAt = DateTime.UtcNow
             };
@@ -38,6 +49,10 @@ public class InternProfileService
         else
         {
             profile.FullName = request.FullName;
+            profile.NationalIdNumber = request.NationalIdNumber;
+            profile.PassportNumber = request.PassportNumber;
+            profile.School = request.School;
+            profile.EducationLevel = request.EducationLevel;
             profile.Skills = request.Skills;
             profile.UpdatedAt = DateTime.UtcNow;
             await _repository.UpdateAsync(profile);
@@ -65,6 +80,10 @@ public class InternProfileService
         Id = profile.Id,
         InternId = profile.InternId,
         FullName = profile.FullName,
+        NationalIdNumber = profile.NationalIdNumber,
+        PassportNumber = profile.PassportNumber,
+        School = profile.School,
+        EducationLevel = profile.EducationLevel,
         Skills = profile.Skills,
         CvUrl = profile.CvUrl,
         CvFileName = profile.CvFileName,

@@ -1,0 +1,58 @@
+using Notification.Application.Interfaces;
+using Notification.Domain;
+
+namespace Notification.Application.Services;
+
+public class NotificationService
+{
+    private readonly IUserServiceClient _userServiceClient;
+    private readonly IEmailSender _emailSender;
+    private readonly INotificationLogRepository _logRepository;
+
+    public NotificationService(
+        IUserServiceClient userServiceClient,
+        IEmailSender emailSender,
+        INotificationLogRepository logRepository)
+    {
+        _userServiceClient = userServiceClient;
+        _emailSender = emailSender;
+        _logRepository = logRepository;
+    }
+
+    public async Task NotifyAsync(Guid recipientId, string eventType, string subject, string body)
+    {
+        var email = await _userServiceClient.GetEmailByUserIdAsync(recipientId);
+
+        var log = new NotificationLog
+        {
+            Id = Guid.NewGuid(),
+            RecipientId = recipientId,
+            RecipientEmail = email ?? "unknown",
+            EventType = eventType,
+            Subject = subject,
+            Body = body,
+            SentAt = DateTime.UtcNow
+        };
+
+        if (email is null)
+        {
+            log.Success = false;
+            log.ErrorMessage = "Could not resolve recipient email from Identity.Service.";
+            await _logRepository.AddAsync(log);
+            return;
+        }
+
+        try
+        {
+            await _emailSender.SendAsync(email, subject, body);
+            log.Success = true;
+        }
+        catch (Exception ex)
+        {
+            log.Success = false;
+            log.ErrorMessage = ex.Message;
+        }
+
+        await _logRepository.AddAsync(log);
+    }
+}

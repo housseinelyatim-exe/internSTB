@@ -55,4 +55,20 @@ public class NotificationService
 
         await _logRepository.AddAsync(log);
     }
+    
+    public async Task LogEventAsync(string eventType, string subject, string body)
+    {
+        var log = new NotificationLog
+        {
+            Id = Guid.NewGuid(),
+            RecipientId = Guid.Empty,
+            RecipientEmail = "n/a (broadcast event)",
+            EventType = eventType,
+            Subject = subject,
+            Body = body,
+            Success = true,
+            SentAt = DateTime.UtcNow
+        };
+        await _logRepository.AddAsync(log);
+    }
 }

@@ -14,6 +14,7 @@ builder.Services.AddMassTransit(x =>
     x.AddConsumer<ProfileUpdatedConsumer>();
     x.AddConsumer<ApplicationSubmittedConsumer>();
     x.AddConsumer<ApplicationStatusChangedConsumer>();
+    x.AddConsumer<ProjectPostedConsumer>();
 
     x.UsingRabbitMq((context, cfg) =>
     {

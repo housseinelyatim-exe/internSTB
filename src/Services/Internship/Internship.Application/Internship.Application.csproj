@@ -2,6 +2,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Internship.Domain\Internship.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\EventBus\EventBus.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MassTransit" Version="8.5.7" />
   </ItemGroup>
 
   <PropertyGroup>

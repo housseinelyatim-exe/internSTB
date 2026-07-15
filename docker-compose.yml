@@ -16,5 +16,15 @@ services:
       - "5672:5672"   # AMQP protocol port (used by your services later)
       - "15672:15672" # management UI, http://localhost:15672 (guest/guest)
 
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@internstb.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"     # web UI, http://localhost:5050
+    depends_on:
+      - postgres
+
 volumes:
   postgres-data:

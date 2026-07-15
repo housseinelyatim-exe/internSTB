@@ -1,3 +1,5 @@
+using EventBus.Events;
+using MassTransit;
 using Application.Application.DTOs;
 using Application.Application.Interfaces;
 using Application.Domain;
@@ -7,10 +9,12 @@ namespace Application.Application.Services;
 public class InternProfileService
 {
     private readonly IInternProfileRepository _repository;
+    private readonly IPublishEndpoint _publishEndpoint;
 
-    public InternProfileService(IInternProfileRepository repository)
+    public InternProfileService(IInternProfileRepository repository, IPublishEndpoint publishEndpoint)
     {
         _repository = repository;
+        _publishEndpoint = publishEndpoint;
     }
 
     public async Task<ProfileResponse?> GetByInternIdAsync(Guid internId)
@@ -57,7 +61,7 @@ public class InternProfileService
             profile.UpdatedAt = DateTime.UtcNow;
             await _repository.UpdateAsync(profile);
         }
-
+		await _publishEndpoint.Publish(new ProfileUpdated(profile.InternId, profile.Skills, profile.UpdatedAt));
         return ToResponse(profile);
     }
 
@@ -90,3 +94,4 @@ public class InternProfileService
         UpdatedAt = profile.UpdatedAt
     };
 }
+

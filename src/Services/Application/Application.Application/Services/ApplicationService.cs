@@ -1,16 +1,20 @@
 using Application.Application.DTOs;
 using Application.Application.Interfaces;
 using Application.Domain;
+using EventBus.Events;
+using MassTransit;
 
 namespace Application.Application.Services;
 
 public class ApplicationService
 {
     private readonly IApplicationRepository _repository;
+    private readonly IPublishEndpoint _publishEndpoint;
 
-    public ApplicationService(IApplicationRepository repository)
+    public ApplicationService(IApplicationRepository repository, IPublishEndpoint publishEndpoint)
     {
         _repository = repository;
+        _publishEndpoint = publishEndpoint;
     }
 
     public async Task<ApplicationResponse> CreateAsync(CreateApplicationRequest request, Guid internId)
@@ -28,6 +32,10 @@ public class ApplicationService
         };
 
         await _repository.AddAsync(application);
+
+        await _publishEndpoint.Publish(new ApplicationSubmitted(
+            application.Id, application.InternId, application.ProjectId, application.SubmittedAt));
+
         return ToResponse(application);
     }
 
@@ -53,11 +61,19 @@ public class ApplicationService
             throw new InvalidOperationException(
                 $"Cannot move an application from {application.Status} to {request.Status}.");
 
+        var oldStatus = application.Status;
+
         application.Status = request.Status;
         application.ReviewerNote = request.ReviewerNote;
         application.ReviewedAt = DateTime.UtcNow;
 
         await _repository.UpdateAsync(application);
+
+        await _publishEndpoint.Publish(new ApplicationStatusChanged(
+            application.Id, application.InternId, application.ProjectId,
+            oldStatus.ToString(), application.Status.ToString(),
+            application.ReviewerNote, application.ReviewedAt.Value));
+
         return ToResponse(application);
     }
 

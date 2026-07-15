@@ -28,7 +28,7 @@ public class InternshipService
             Description = request.Description,
             RequiredSkills = request.RequiredSkills,
             Capacity = request.Capacity,
-            Deadline = request.Deadline,
+            Deadline = DateTime.SpecifyKind(request.Deadline, DateTimeKind.Utc),
             Status = ProjectStatus.Open,
             CreatedAt = DateTime.UtcNow
         };
@@ -65,7 +65,7 @@ public class InternshipService
         project.Description = request.Description;
         project.RequiredSkills = request.RequiredSkills;
         project.Capacity = request.Capacity;
-        project.Deadline = request.Deadline;
+        project.Deadline = DateTime.SpecifyKind(request.Deadline, DateTimeKind.Utc);
 
         await _repository.UpdateAsync(project);
         

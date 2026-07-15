@@ -26,5 +26,97 @@ services:
     depends_on:
       - postgres
 
+  identity-api:
+    build:
+      context: .
+      dockerfile: src/Services/Identity/Identity.API/Dockerfile
+    environment:
+      ConnectionStrings__Identity: "Host=postgres;Port=5432;Database=internstb;Username=postgres;Password=postgres"
+    ports:
+      - "5274:8080"
+    depends_on:
+      - postgres
+    restart: on-failure
+
+  internship-api:
+    build:
+      context: .
+      dockerfile: src/Services/Internship/Internship.API/Dockerfile
+    environment:
+      ConnectionStrings__Internship: "Host=postgres;Port=5432;Database=internstb;Username=postgres;Password=postgres"
+      RabbitMq__Host: "rabbitmq"
+    ports:
+      - "5141:8080"
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: on-failure
+
+  application-api:
+    build:
+      context: .
+      dockerfile: src/Services/Application/Application.API/Dockerfile
+    environment:
+      ConnectionStrings__Application: "Host=postgres;Port=5432;Database=internstb;Username=postgres;Password=postgres"
+      RabbitMq__Host: "rabbitmq"
+    ports:
+      - "5075:8080"
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: on-failure
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: src/Services/Notification/Notification.API/Dockerfile
+    environment:
+      ConnectionStrings__Notification: "Host=postgres;Port=5432;Database=internstb;Username=postgres;Password=postgres"
+      RabbitMq__Host: "rabbitmq"
+      Services__IdentityUrl: "http://identity-api:8080"
+    ports:
+      - "5200:8080"
+    depends_on:
+      - postgres
+      - rabbitmq
+      - identity-api
+    restart: on-failure
+
+  gateway-api:
+    build:
+      context: .
+      dockerfile: src/ApiGateway/Gateway.API/Dockerfile
+    environment:
+      ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address: "http://identity-api:8080"
+      ReverseProxy__Clusters__internship-cluster__Destinations__destination1__Address: "http://internship-api:8080"
+      ReverseProxy__Clusters__application-cluster__Destinations__destination1__Address: "http://application-api:8080"
+    ports:
+      - "5117:8080"
+    depends_on:
+      - identity-api
+      - internship-api
+      - application-api
+    restart: on-failure
+
+  recommendation-api:
+    build:
+      context: src/Services/Recommendation
+      dockerfile: Dockerfile
+    environment:
+      JWT_KEY: "vdmR0Edw3nxPA6AS9EVOwitQNwbqJNVWblXegrhcJ2p"
+      JWT_ISSUER: "InternSTB.Identity"
+      JWT_AUDIENCE: "InternSTB.Clients"
+      GEMINI_API_KEY: "${GEMINI_API_KEY}"
+      INTERNSHIP_SERVICE_URL: "http://internship-api:8080"
+      RABBITMQ_HOST: "rabbitmq"
+      RABBITMQ_USER: "guest"
+      RABBITMQ_PASSWORD: "guest"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - rabbitmq
+      - internship-api
+    restart: on-failure
+
 volumes:
   postgres-data:

@@ -482,3 +482,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Python (Recommendation.Service)
+venv/
+__pycache__/
+*.pyc

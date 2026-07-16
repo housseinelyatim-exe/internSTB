@@ -78,6 +78,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: ECR_TOKEN
           script: |
+            export KUBECONFIG=$HOME/.kube/config
             kubectl delete secret ecr-secret --ignore-not-found
             kubectl create secret docker-registry ecr-secret \
               --docker-server=878235034144.dkr.ecr.eu-west-3.amazonaws.com \

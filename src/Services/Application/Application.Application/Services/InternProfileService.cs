@@ -10,11 +10,13 @@ public class InternProfileService
 {
     private readonly IInternProfileRepository _repository;
     private readonly IPublishEndpoint _publishEndpoint;
+    private readonly ICvStorageService _cvStorageService;
 
-    public InternProfileService(IInternProfileRepository repository, IPublishEndpoint publishEndpoint)
+    public InternProfileService(IInternProfileRepository repository, IPublishEndpoint publishEndpoint, ICvStorageService cvStorageService)
     {
         _repository = repository;
         _publishEndpoint = publishEndpoint;
+        _cvStorageService = cvStorageService;
     }
 
     public async Task<ProfileResponse?> GetByInternIdAsync(Guid internId)
@@ -65,21 +67,23 @@ public class InternProfileService
         return ToResponse(profile);
     }
 
-    public async Task<ProfileResponse> SetCvAsync(Guid internId, string cvUrl, string cvFileName)
+    public async Task<ProfileResponse> SetCvAsync(Guid internId, Stream fileStream, string fileName, string contentType)
     {
         var profile = await _repository.GetByInternIdAsync(internId);
         if (profile is null)
             throw new KeyNotFoundException("Create a profile before uploading a CV.");
 
-        profile.CvUrl = cvUrl;
-        profile.CvFileName = cvFileName;
+        var key = await _cvStorageService.UploadAsync(fileStream, fileName, contentType, internId);
+
+        profile.CvUrl = key;
+        profile.CvFileName = fileName;
         profile.UpdatedAt = DateTime.UtcNow;
         await _repository.UpdateAsync(profile);
 
         return ToResponse(profile);
     }
 
-    private static ProfileResponse ToResponse(InternProfile profile) => new()
+    private ProfileResponse ToResponse(InternProfile profile) => new()
     {
         Id = profile.Id,
         InternId = profile.InternId,
@@ -89,7 +93,7 @@ public class InternProfileService
         School = profile.School,
         EducationLevel = profile.EducationLevel,
         Skills = profile.Skills,
-        CvUrl = profile.CvUrl,
+        CvUrl = profile.CvUrl is not null ? _cvStorageService.GetPresignedUrl(profile.CvUrl) : null,
         CvFileName = profile.CvFileName,
         UpdatedAt = profile.UpdatedAt
     };

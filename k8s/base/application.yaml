@@ -26,6 +26,10 @@ spec:
               value: "Host=$(RDS_HOST);Port=5432;Database=internstb;Username=postgres;Password=$(RDS_PASSWORD)"
             - name: RabbitMq__Host
               value: "rabbitmq"
+            - name: Aws__S3BucketName
+              value: "internstb-cvs-878235034144"
+            - name: Aws__Region
+              value: "eu-west-3"
 ---
 apiVersion: v1
 kind: Service

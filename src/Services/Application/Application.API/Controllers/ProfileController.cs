@@ -42,21 +42,20 @@ public class ProfileController : ControllerBase
     }
 
     [HttpPut("me/cv")]
-    public async Task<ActionResult<ProfileResponse>> SetCv([FromBody] SetCvRequest request)
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<ProfileResponse>> SetCv(IFormFile file)
     {
+        if (file is null || file.Length == 0)
+            return BadRequest(new { message = "No file provided." });
+
         try
         {
-            return Ok(await _service.SetCvAsync(CurrentUserId, request.CvUrl, request.CvFileName));
+            using var stream = file.OpenReadStream();
+            return Ok(await _service.SetCvAsync(CurrentUserId, stream, file.FileName, file.ContentType));
         }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
         }
     }
-}
-
-public class SetCvRequest
-{
-    public string CvUrl { get; set; }
-    public string CvFileName { get; set; }
 }

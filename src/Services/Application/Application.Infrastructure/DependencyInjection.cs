@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<IApplicationRepository, ApplicationRepository>();
         services.AddScoped<InternProfileService>();
         services.AddScoped<ApplicationService>();
+        services.AddScoped<ICvStorageService, S3CvStorageService>();
         return services;
     }
 }

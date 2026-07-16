@@ -1,3 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: gateway-api }
+  template:
+    metadata:
+      labels: { app: gateway-api }
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: gateway-api
+          image: 878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-gateway:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address
+              value: "http://identity-api:8080"
+            - name: ReverseProxy__Clusters__internship-cluster__Destinations__destination1__Address
+              value: "http://internship-api:8080"
+            - name: ReverseProxy__Clusters__application-cluster__Destinations__destination1__Address
+              value: "http://application-api:8080"
+            - name: ReverseProxy__Clusters__recommendation-cluster__Destinations__destination1__Address
+              value: "http://recommendation-api:8000"
+---
 apiVersion: v1
 kind: Service
 metadata:

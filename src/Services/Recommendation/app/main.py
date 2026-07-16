@@ -18,7 +18,7 @@ app = FastAPI(title="Recommendation.Service", lifespan=lifespan)
 def health():
     return {"status": "ok"}
 
-@app.get("/recommendations/for-me")
+@app.get("/api/recommendations/for-me")
 def get_recommendations(user: dict = Depends(require_intern)):
     intern_skills = profiles.get(user["id"], [])
     ranked = rank_projects(intern_skills, projects)

@@ -117,6 +117,11 @@ services:
       - rabbitmq
       - internship-api
     restart: on-failure
-
+  
+  ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address: "http://identity-api:8080"
+  ReverseProxy__Clusters__internship-cluster__Destinations__destination1__Address: "http://internship-api:8080"
+  ReverseProxy__Clusters__application-cluster__Destinations__destination1__Address: "http://application-api:8080"
+  ReverseProxy__Clusters__recommendation-cluster__Destinations__destination1__Address: "http://recommendation-api:8000"
+    
 volumes:
   postgres-data:

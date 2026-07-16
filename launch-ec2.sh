@@ -1,0 +1,1 @@
+aws ec2 run-instances --image-id ami-0c1002cdaa7a0954f --instance-type c7i-flex.large --key-name internstb-key --security-group-ids sg-0b3a7a43ddef6872e --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":30,"VolumeType":"gp3"}}]' --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=internstb-k3s}]' --region eu-west-3

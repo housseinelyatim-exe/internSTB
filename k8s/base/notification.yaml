@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: notification-api }
+  template:
+    metadata:
+      labels: { app: notification-api }
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: notification-api
+          image: 878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-notification:latest
+          env:
+            - name: RDS_HOST
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: RDS_HOST } }
+            - name: RDS_PASSWORD
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: RDS_PASSWORD } }
+            - name: ConnectionStrings__Notification
+              value: "Host=$(RDS_HOST);Port=5432;Database=internstb;Username=postgres;Password=$(RDS_PASSWORD)"
+            - name: RabbitMq__Host
+              value: "rabbitmq"
+            - name: Services__IdentityUrl
+              value: "http://identity-api:8080"
+            - name: SendGrid__ApiKey
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: SENDGRID_API_KEY } }

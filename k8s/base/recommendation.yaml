@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommendation-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: recommendation-api }
+  template:
+    metadata:
+      labels: { app: recommendation-api }
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: recommendation-api
+          image: 878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-recommendation:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: JWT_KEY
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: JWT_KEY } }
+            - name: JWT_ISSUER
+              value: "InternSTB.Identity"
+            - name: JWT_AUDIENCE
+              value: "InternSTB.Clients"
+            - name: GEMINI_API_KEY
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: GEMINI_API_KEY } }
+            - name: INTERNSHIP_SERVICE_URL
+              value: "http://internship-api:8080"
+            - name: RABBITMQ_HOST
+              value: "rabbitmq"
+            - name: RABBITMQ_USER
+              value: "guest"
+            - name: RABBITMQ_PASSWORD
+              value: "guest"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: recommendation-api
+spec:
+  selector: { app: recommendation-api }
+  ports:
+    - port: 8000
+      targetPort: 8000

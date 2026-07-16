@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internship-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: internship-api }
+  template:
+    metadata:
+      labels: { app: internship-api }
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: internship-api
+          image: 878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-internship:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: RDS_HOST
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: RDS_HOST } }
+            - name: RDS_PASSWORD
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: RDS_PASSWORD } }
+            - name: ConnectionStrings__Internship
+              value: "Host=$(RDS_HOST);Port=5432;Database=internstb;Username=postgres;Password=$(RDS_PASSWORD)"
+            - name: RabbitMq__Host
+              value: "rabbitmq"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: internship-api
+spec:
+  selector: { app: internship-api }
+  ports:
+    - port: 8080
+      targetPort: 8080

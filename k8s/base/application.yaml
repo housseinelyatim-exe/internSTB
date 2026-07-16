@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: application-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: application-api }
+  template:
+    metadata:
+      labels: { app: application-api }
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: application-api
+          image: 878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-application:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: RDS_HOST
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: RDS_HOST } }
+            - name: RDS_PASSWORD
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: RDS_PASSWORD } }
+            - name: ConnectionStrings__Application
+              value: "Host=$(RDS_HOST);Port=5432;Database=internstb;Username=postgres;Password=$(RDS_PASSWORD)"
+            - name: RabbitMq__Host
+              value: "rabbitmq"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: application-api
+spec:
+  selector: { app: application-api }
+  ports:
+    - port: 8080
+      targetPort: 8080

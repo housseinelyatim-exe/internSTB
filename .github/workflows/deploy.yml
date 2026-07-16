@@ -1,0 +1,99 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+
+env:
+  AWS_REGION: eu-west-3
+  ECR_REGISTRY: 878235034144.dkr.ecr.eu-west-3.amazonaws.com
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - service: identity
+            dockerfile: src/Services/Identity/Identity.API/Dockerfile
+            context: .
+          - service: internship
+            dockerfile: src/Services/Internship/Internship.API/Dockerfile
+            context: .
+          - service: application
+            dockerfile: src/Services/Application/Application.API/Dockerfile
+            context: .
+          - service: notification
+            dockerfile: src/Services/Notification/Notification.API/Dockerfile
+            context: .
+          - service: gateway
+            dockerfile: src/ApiGateway/Gateway.API/Dockerfile
+            context: .
+          - service: recommendation
+            dockerfile: Dockerfile
+            context: src/Services/Recommendation
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        run: |
+          docker build -t ${{ env.ECR_REGISTRY }}/internstb-${{ matrix.service }}:${{ github.sha }} -f ${{ matrix.dockerfile }} ${{ matrix.context }}
+          docker push ${{ env.ECR_REGISTRY }}/internstb-${{ matrix.service }}:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Get fresh ECR token
+        id: ecr-token
+        run: |
+          TOKEN=$(aws ecr get-login-password --region ${{ env.AWS_REGION }})
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to k3s over SSH
+        uses: appleboy/ssh-action@v1
+        env:
+          ECR_TOKEN: ${{ steps.ecr-token.outputs.token }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: ECR_TOKEN
+          script: |
+            kubectl delete secret ecr-secret --ignore-not-found
+            kubectl create secret docker-registry ecr-secret \
+              --docker-server=878235034144.dkr.ecr.eu-west-3.amazonaws.com \
+              --docker-username=AWS \
+              --docker-password="$ECR_TOKEN"
+
+            kubectl set image deployment/identity-api identity-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-identity:${{ github.sha }}
+            kubectl set image deployment/internship-api internship-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-internship:${{ github.sha }}
+            kubectl set image deployment/application-api application-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-application:${{ github.sha }}
+            kubectl set image deployment/notification-api notification-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-notification:${{ github.sha }}
+            kubectl set image deployment/gateway-api gateway-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-gateway:${{ github.sha }}
+            kubectl set image deployment/recommendation-api recommendation-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-recommendation:${{ github.sha }}
+
+            kubectl rollout status deployment/identity-api --timeout=120s
+            kubectl rollout status deployment/internship-api --timeout=120s
+            kubectl rollout status deployment/application-api --timeout=120s
+            kubectl rollout status deployment/notification-api --timeout=120s
+            kubectl rollout status deployment/gateway-api --timeout=120s
+            kubectl rollout status deployment/recommendation-api --timeout=120s

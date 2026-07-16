@@ -30,7 +30,7 @@ jobs:
             dockerfile: src/ApiGateway/Gateway.API/Dockerfile
             context: .
           - service: recommendation
-            dockerfile: Dockerfile
+            dockerfile: src/Services/Recommendation/Dockerfile
             context: src/Services/Recommendation
     steps:
       - uses: actions/checkout@v4

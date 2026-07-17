@@ -8,4 +8,6 @@ public class User
     public string PasswordHash { get; set; }
     public Role Role { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string? PasswordResetTokenHash { get; set; }
+    public DateTime? PasswordResetTokenExpiresAt { get; set; }
 }

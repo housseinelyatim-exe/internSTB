@@ -24,6 +24,8 @@ spec:
               valueFrom: { secretKeyRef: { name: internstb-secrets, key: RDS_PASSWORD } }
             - name: ConnectionStrings__Identity
               value: "Host=$(RDS_HOST);Port=5432;Database=internstb;Username=postgres;Password=$(RDS_PASSWORD)"
+            - name: RabbitMq__Host
+              value: "rabbitmq"
 ---
 apiVersion: v1
 kind: Service

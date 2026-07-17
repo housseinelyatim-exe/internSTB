@@ -26,5 +26,7 @@ spec:
               value: "rabbitmq"
             - name: Services__IdentityUrl
               value: "http://identity-api:8080"
+            - name: Frontend__BaseUrl
+              value: "https://internstb.houssein.app"
             - name: SendGrid__ApiKey
               valueFrom: { secretKeyRef: { name: internstb-secrets, key: SENDGRID_API_KEY } }

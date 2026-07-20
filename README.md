@@ -112,7 +112,75 @@ Content-based matching, no model training or embeddings: an intern's skills and 
 
 Single RDS PostgreSQL instance (`internstb`), one schema per .NET service. No foreign-key constraints across (or even within) schemas — relationships shown below are logical/application-level only.
 
-![ER diagram](docs/images/er-diagram.png)
+```mermaid
+erDiagram
+    USERS ||--o| INTERN_PROFILES : "InternId (app-level)"
+    USERS ||--o{ APPLICATIONS : "InternId"
+    USERS ||--o{ INTERNSHIP_PROJECTS : "DepartmentId"
+    INTERNSHIP_PROJECTS ||--o{ APPLICATIONS : "ProjectId"
+    USERS ||--o{ NOTIFICATION_LOGS : "RecipientId"
+
+    USERS {
+        uuid Id PK
+        text Email
+        text PasswordHash
+        int Role "Admin 0, Department 1, Intern 2"
+        timestamptz CreatedAt
+        text PasswordResetTokenHash "nullable"
+        timestamptz PasswordResetTokenExpiresAt "nullable"
+        bool IsActive "default true"
+    }
+
+    INTERNSHIP_PROJECTS {
+        uuid Id PK
+        uuid DepartmentId
+        text Title
+        text Description
+        text_array RequiredSkills
+        int Capacity
+        timestamptz Deadline
+        int Status "Open 0, Closed 1"
+        timestamptz CreatedAt
+    }
+
+    INTERN_PROFILES {
+        uuid Id PK
+        uuid InternId
+        text FullName
+        text NationalIdNumber "nullable"
+        text PassportNumber "nullable"
+        text School
+        int EducationLevel "0 to 4"
+        text_array Skills
+        text CvUrl "nullable, S3 object key"
+        text CvFileName "nullable"
+        int Gender "nullable, Male 0 Female 1"
+        text ProfilePictureUrl "nullable, Cloudinary URL"
+        timestamptz UpdatedAt
+    }
+
+    APPLICATIONS {
+        uuid Id PK
+        uuid InternId
+        uuid ProjectId
+        int Status "Submitted 0 .. Rejected 3"
+        timestamptz SubmittedAt
+        timestamptz ReviewedAt "nullable"
+        text ReviewerNote "nullable, emailed to intern"
+    }
+
+    NOTIFICATION_LOGS {
+        uuid Id PK
+        uuid RecipientId
+        text RecipientEmail
+        text EventType
+        text Subject
+        text Body
+        bool Success
+        text ErrorMessage "nullable"
+        timestamptz SentAt
+    }
+```
 
 `NOTIFICATION_LOGS` is an audit trail of every notification attempt (sent or failed), not a preferences table — every event handled by Notification.Service writes a row here regardless of whether it actually emails anyone.
 

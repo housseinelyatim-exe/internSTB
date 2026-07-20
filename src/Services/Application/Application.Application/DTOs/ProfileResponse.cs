@@ -15,4 +15,6 @@ public class ProfileResponse
     public string? CvUrl { get; set; }
     public string? CvFileName { get; set; }
     public DateTime UpdatedAt { get; set; }
+    public Gender? Gender { get; set; }
+    public string? ProfilePictureUrl { get; set; }
 }

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const schema = z.object({
-  email: z.string().min(1, "Email is required").email("Enter a valid email"),
+  email: z.string().min(1, "L'e-mail est requis").email("Saisissez un e-mail valide"),
 });
 
 type ForgotPasswordForm = z.infer<typeof schema>;
@@ -27,7 +27,7 @@ export function ForgotPasswordPage() {
     try {
       await authApi.forgotPassword(values);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Something went wrong. Please try again."));
+      toast.error(getApiErrorMessage(error, "Une erreur s'est produite. Veuillez réessayer."));
       throw error;
     }
   }
@@ -35,33 +35,33 @@ export function ForgotPasswordPage() {
   return (
     <AuthLayout>
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">Forgot your password?</h1>
+        <h1 className="text-2xl font-semibold">Mot de passe oublié ?</h1>
         <p className="text-sm text-muted-foreground">
-          Enter the email linked to your account and we'll send you a link to reset your password.
+          Saisissez l'e-mail associé à votre compte et nous vous enverrons un lien pour réinitialiser votre mot de passe.
         </p>
 
         {isSubmitSuccessful ? (
           <p className="rounded-md bg-secondary p-4 text-sm">
-            If that email exists, a reset link has been sent. Check your inbox.
+            Si cet e-mail existe, un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception.
           </p>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="you@example.com" {...register("email")} />
+              <Label htmlFor="email">E-mail</Label>
+              <Input id="email" type="email" placeholder="vous@example.com" {...register("email")} />
               {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
             </div>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Sending..." : "Send reset link"}
+              {isSubmitting ? "Envoi..." : "Envoyer le lien de réinitialisation"}
             </Button>
           </form>
         )}
 
         <p className="text-center text-sm text-muted-foreground">
-          Remembered your password?{" "}
+          Vous vous souvenez de votre mot de passe ?{" "}
           <Link to="/login" className="underline underline-offset-2">
-            Log in
+            Se connecter
           </Link>
         </p>
       </div>

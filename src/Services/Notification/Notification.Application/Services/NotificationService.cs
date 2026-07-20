@@ -19,7 +19,7 @@ public class NotificationService
         _logRepository = logRepository;
     }
 
-    public async Task NotifyAsync(Guid recipientId, string eventType, string subject, string body)
+    public async Task NotifyAsync(Guid recipientId, string eventType, string subject, string body, string? actionUrl = null, string? actionLabel = null)
     {
         var email = await _userServiceClient.GetEmailByUserIdAsync(recipientId);
 
@@ -44,7 +44,7 @@ public class NotificationService
 
         try
         {
-            await _emailSender.SendAsync(email, subject, body);
+            await _emailSender.SendAsync(email, subject, body, actionUrl, actionLabel);
             log.Success = true;
         }
         catch (Exception ex)

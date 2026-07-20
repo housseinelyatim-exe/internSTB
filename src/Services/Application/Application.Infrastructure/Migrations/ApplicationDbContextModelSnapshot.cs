@@ -43,6 +43,9 @@ namespace Application.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("Gender")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("InternId")
                         .HasColumnType("uuid");
 
@@ -50,6 +53,9 @@ namespace Application.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("PassportNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProfilePictureUrl")
                         .HasColumnType("text");
 
                     b.Property<string>("School")

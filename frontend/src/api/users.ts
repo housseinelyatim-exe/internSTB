@@ -4,6 +4,7 @@ export interface UserSummary {
   id: string;
   email: string;
   role: string;
+  isActive: boolean;
 }
 
 export async function getUserById(id: string): Promise<UserSummary | null> {
@@ -21,4 +22,14 @@ export async function getUserById(id: string): Promise<UserSummary | null> {
     }
     throw error;
   }
+}
+
+export async function getAllUsers(): Promise<UserSummary[]> {
+  const { data } = await apiClient.get<UserSummary[]>("/api/users");
+  return data;
+}
+
+export async function setUserStatus(id: string, isActive: boolean): Promise<UserSummary> {
+  const { data } = await apiClient.put<UserSummary>(`/api/users/${id}/status`, { isActive });
+  return data;
 }

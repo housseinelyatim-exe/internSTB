@@ -29,22 +29,22 @@ export function InternshipDetailPage() {
   const applyMutation = useMutation({
     mutationFn: () => applicationsApi.applyToInternship({ projectId: id! }),
     onSuccess: () => {
-      toast.success("Application submitted!");
+      toast.success("Candidature envoyée !");
       queryClient.invalidateQueries({ queryKey: ["applications", "mine"] });
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, "Could not submit your application.")),
+    onError: (error) => toast.error(getApiErrorMessage(error, "Impossible d'envoyer votre candidature.")),
   });
 
   if (isLoading) {
-    return <p className="text-muted-foreground">Loading...</p>;
+    return <p className="text-muted-foreground">Chargement...</p>;
   }
 
   if (!internship) {
     return (
       <div className="space-y-4">
-        <p className="text-muted-foreground">This internship could not be found.</p>
+        <p className="text-muted-foreground">Ce stage est introuvable.</p>
         <Button variant="secondary" onClick={() => navigate("/internships")}>
-          Back to Browse Internships
+          Retour à Parcourir les stages
         </Button>
       </div>
     );
@@ -53,15 +53,15 @@ export function InternshipDetailPage() {
   return (
     <div className="space-y-6">
       <Link to="/internships" className="text-sm underline underline-offset-2">
-        ← Back to Browse Internships
+        ← Retour à Parcourir les stages
       </Link>
 
       <div className="flex flex-col gap-8 md:flex-row">
         <div className="flex-1 space-y-6">
           <div className="flex items-center gap-3">
-            <Badge variant="secondary">Engineering</Badge>
+            <Badge variant="secondary">Ingénierie</Badge>
             <span className="text-sm text-muted-foreground">
-              Capacity {internship.capacity} · Deadline{" "}
+              Capacité {internship.capacity} · Date limite{" "}
               {new Date(internship.deadline).toLocaleDateString()}
             </span>
           </div>
@@ -69,12 +69,12 @@ export function InternshipDetailPage() {
           <h1 className="text-2xl font-semibold">{internship.title}</h1>
 
           <div className="space-y-2">
-            <h2 className="text-lg font-semibold">About this project</h2>
+            <h2 className="text-lg font-semibold">À propos de ce projet</h2>
             <p className="text-muted-foreground">{internship.description}</p>
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-lg font-semibold">Skills</h2>
+            <h2 className="text-lg font-semibold">Compétences</h2>
             <div className="flex flex-wrap gap-1.5">
               {internship.requiredSkills.map((skill) => (
                 <Badge key={skill} variant="secondary">
@@ -92,16 +92,16 @@ export function InternshipDetailPage() {
                 {applicationStatusLabels[existingApplication.status]}
               </Badge>
               <p className="text-sm text-muted-foreground">
-                You applied to this internship on{" "}
+                Vous avez postulé à ce stage le{" "}
                 {new Date(existingApplication.submittedAt).toLocaleDateString()}.
               </p>
             </>
           ) : (
             <>
               <Button className="w-full" onClick={() => applyMutation.mutate()} disabled={applyMutation.isPending}>
-                {applyMutation.isPending ? "Applying..." : "Apply Now"}
+                {applyMutation.isPending ? "Candidature en cours..." : "Postuler maintenant"}
               </Button>
-              <p className="text-sm text-muted-foreground">You haven't applied to this internship yet.</p>
+              <p className="text-sm text-muted-foreground">Vous n'avez pas encore postulé à ce stage.</p>
             </>
           )}
         </div>

@@ -29,27 +29,27 @@ export function BrowseInternshipsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Browse Internships</h1>
+      <h1 className="text-2xl font-semibold">Parcourir les stages</h1>
 
       <Input
-        placeholder="Search internships by title, skill, or department..."
+        placeholder="Rechercher un stage par titre, compétence ou département..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      {isLoading && <p className="text-muted-foreground">Loading internships...</p>}
+      {isLoading && <p className="text-muted-foreground">Chargement des stages...</p>}
 
       {!isLoading && filtered.length === 0 && (
-        <p className="text-muted-foreground">No open internships match your search.</p>
+        <p className="text-muted-foreground">Aucun stage ouvert ne correspond à votre recherche.</p>
       )}
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((internship) => (
           <div key={internship.id} className="flex flex-col gap-3 rounded-lg border p-4">
             <div className="flex items-center justify-between">
-              <Badge variant="secondary">Open</Badge>
+              <Badge variant="secondary">Ouvert</Badge>
               <span className="text-xs text-muted-foreground">
-                Posted {new Date(internship.createdAt).toLocaleDateString()}
+                Publié le {new Date(internship.createdAt).toLocaleDateString()}
               </span>
             </div>
             <h3 className="font-semibold">{internship.title}</h3>
@@ -62,9 +62,9 @@ export function BrowseInternshipsPage() {
               ))}
             </div>
             <div className="mt-auto flex items-center justify-between pt-2">
-              <span className="text-xs text-muted-foreground">Capacity: {internship.capacity}</span>
+              <span className="text-xs text-muted-foreground">Capacité : {internship.capacity}</span>
               <Button size="sm" asChild>
-                <Link to={`/internships/${internship.id}`}>View &amp; Apply</Link>
+                <Link to={`/internships/${internship.id}`}>Voir et postuler</Link>
               </Button>
             </div>
           </div>

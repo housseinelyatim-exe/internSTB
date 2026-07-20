@@ -20,7 +20,7 @@ public class ProfileUpdatedConsumer : IConsumer<ProfileUpdated>
         await _notificationService.NotifyAsync(
             msg.InternId,
             nameof(ProfileUpdated),
-            "Your InternSTB profile was updated",
-            $"Your profile was updated on {msg.UpdatedAt:g}. Skills on file: {string.Join(", ", msg.Skills)}.");
+            "Votre profil InternSTB a été mis à jour",
+            $"Votre profil a été mis à jour le {msg.UpdatedAt:g}. Compétences enregistrées : {string.Join(", ", msg.Skills)}.");
     }
 }

@@ -14,18 +14,19 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TagInput } from "@/components/TagInput";
 import { UserAvatar } from "@/components/UserAvatar";
+import { CropImageDialog } from "@/components/CropImageDialog";
 import { Upload } from "lucide-react";
 
 const genderLabels: Record<Gender, string> = {
-  [Gender.Male]: "Male",
-  [Gender.Female]: "Female",
+  [Gender.Male]: "Homme",
+  [Gender.Female]: "Femme",
 };
 
 const profileSchema = z
   .object({
-    fullName: z.string().min(1, "Full name is required"),
+    fullName: z.string().min(1, "Le nom complet est requis"),
     gender: z.nativeEnum(Gender),
-    school: z.string().min(1, "School is required"),
+    school: z.string().min(1, "L'école est requise"),
     educationLevel: z.nativeEnum(EducationLevel),
     studentType: z.enum(["local", "international"]),
     nationalIdNumber: z.string().optional(),
@@ -36,14 +37,14 @@ const profileSchema = z
     if (data.studentType === "local" && !data.nationalIdNumber?.trim()) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "National ID is required for local students",
+        message: "La carte d'identité nationale est requise pour les étudiants locaux",
         path: ["nationalIdNumber"],
       });
     }
     if (data.studentType === "international" && !data.passportNumber?.trim()) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Passport number is required for international students",
+        message: "Le numéro de passeport est requis pour les étudiants internationaux",
         path: ["passportNumber"],
       });
     }
@@ -53,12 +54,12 @@ type ProfileForm = z.infer<typeof profileSchema>;
 
 const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    currentPassword: z.string().min(1, "Le mot de passe actuel est requis"),
+    newPassword: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+    confirmPassword: z.string().min(1, "Veuillez confirmer votre mot de passe"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: "Les mots de passe ne correspondent pas",
     path: ["confirmPassword"],
   });
 
@@ -69,6 +70,7 @@ export function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const pictureInputRef = useRef<HTMLInputElement>(null);
+  const [pictureToCrop, setPictureToCrop] = useState<File | null>(null);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile", "me"],
@@ -115,38 +117,38 @@ export function ProfilePage() {
   const saveProfileMutation = useMutation({
     mutationFn: profileApi.upsertMyProfile,
     onSuccess: () => {
-      toast.success("Profile saved.");
+      toast.success("Profil enregistré.");
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, "Could not save your profile.")),
+    onError: (error) => toast.error(getApiErrorMessage(error, "Impossible d'enregistrer votre profil.")),
   });
 
   const uploadCvMutation = useMutation({
     mutationFn: profileApi.uploadMyCv,
     onSuccess: () => {
-      toast.success("CV uploaded.");
+      toast.success("CV téléversé.");
       setSelectedFileName(null);
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, "Could not upload your CV.")),
+    onError: (error) => toast.error(getApiErrorMessage(error, "Impossible de téléverser votre CV.")),
   });
 
   const uploadPictureMutation = useMutation({
     mutationFn: profileApi.uploadMyPicture,
     onSuccess: () => {
-      toast.success("Profile picture updated.");
+      toast.success("Photo de profil mise à jour.");
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, "Could not upload your picture.")),
+    onError: (error) => toast.error(getApiErrorMessage(error, "Impossible de téléverser votre photo.")),
   });
 
   const changePasswordMutation = useMutation({
     mutationFn: authApi.changePassword,
     onSuccess: () => {
-      toast.success("Password changed successfully.");
+      toast.success("Mot de passe modifié avec succès.");
       passwordForm.reset();
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, "Could not change your password.")),
+    onError: (error) => toast.error(getApiErrorMessage(error, "Impossible de modifier votre mot de passe.")),
   });
 
   const passwordForm = useForm<PasswordForm>({ resolver: zodResolver(passwordSchema) });
@@ -174,8 +176,14 @@ export function ProfilePage() {
   function onPictureSelected(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (file) {
-      uploadPictureMutation.mutate(file);
+      setPictureToCrop(file);
     }
+    event.target.value = "";
+  }
+
+  function onPictureCropped(croppedFile: File) {
+    setPictureToCrop(null);
+    uploadPictureMutation.mutate(croppedFile);
   }
 
   function onChangePassword(values: PasswordForm) {
@@ -186,7 +194,7 @@ export function ProfilePage() {
   }
 
   if (isLoading) {
-    return <p className="text-muted-foreground">Loading profile...</p>;
+    return <p className="text-muted-foreground">Chargement du profil...</p>;
   }
 
   const skills = watch("skills");
@@ -195,7 +203,7 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">My Profile</h1>
+      <h1 className="text-2xl font-semibold">Mon profil</h1>
 
       <div className="flex items-center gap-4 rounded-lg border p-6">
         <UserAvatar pictureUrl={profile?.profilePictureUrl} gender={gender} size="lg" className="size-20" />
@@ -215,28 +223,28 @@ export function ProfilePage() {
             disabled={uploadPictureMutation.isPending}
           >
             {uploadPictureMutation.isPending
-              ? "Uploading..."
+              ? "Téléversement..."
               : profile?.profilePictureUrl
-                ? "Change picture"
-                : "Upload picture"}
+                ? "Changer la photo"
+                : "Ajouter une photo"}
           </Button>
           <p className="text-sm text-muted-foreground">
-            Optional. If you don't upload one, a placeholder based on your gender is shown instead.
+            Facultatif. Si vous n'en téléversez pas, un avatar par défaut basé sur votre genre est affiché.
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit(onSaveProfile)} className="space-y-4 rounded-lg border p-6">
-        <h2 className="text-lg font-semibold">Personal Information</h2>
+        <h2 className="text-lg font-semibold">Informations personnelles</h2>
 
         <div className="space-y-1.5">
-          <Label htmlFor="fullName">Full name</Label>
+          <Label htmlFor="fullName">Nom complet</Label>
           <Input id="fullName" {...register("fullName")} />
           {errors.fullName && <p className="text-sm text-destructive">{errors.fullName.message}</p>}
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="gender">Gender</Label>
+          <Label htmlFor="gender">Genre</Label>
           <Controller
             control={control}
             name="gender"
@@ -261,13 +269,13 @@ export function ProfilePage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="school">School</Label>
+          <Label htmlFor="school">École</Label>
           <Input id="school" {...register("school")} />
           {errors.school && <p className="text-sm text-destructive">{errors.school.message}</p>}
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="educationLevel">Education level</Label>
+          <Label htmlFor="educationLevel">Niveau d'études</Label>
           <Controller
             control={control}
             name="educationLevel"
@@ -292,7 +300,7 @@ export function ProfilePage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="studentType">Student type</Label>
+          <Label htmlFor="studentType">Type d'étudiant</Label>
           <Controller
             control={control}
             name="studentType"
@@ -302,8 +310,8 @@ export function ProfilePage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="local">Local student</SelectItem>
-                  <SelectItem value="international">International student</SelectItem>
+                  <SelectItem value="local">Étudiant local</SelectItem>
+                  <SelectItem value="international">Étudiant international</SelectItem>
                 </SelectContent>
               </Select>
             )}
@@ -312,7 +320,7 @@ export function ProfilePage() {
 
         {studentType === "local" ? (
           <div className="space-y-1.5">
-            <Label htmlFor="nationalIdNumber">National ID number</Label>
+            <Label htmlFor="nationalIdNumber">Numéro de carte d'identité nationale</Label>
             <Input id="nationalIdNumber" {...register("nationalIdNumber")} />
             {errors.nationalIdNumber && (
               <p className="text-sm text-destructive">{errors.nationalIdNumber.message}</p>
@@ -320,7 +328,7 @@ export function ProfilePage() {
           </div>
         ) : (
           <div className="space-y-1.5">
-            <Label htmlFor="passportNumber">Passport number</Label>
+            <Label htmlFor="passportNumber">Numéro de passeport</Label>
             <Input id="passportNumber" {...register("passportNumber")} />
             {errors.passportNumber && (
               <p className="text-sm text-destructive">{errors.passportNumber.message}</p>
@@ -329,24 +337,24 @@ export function ProfilePage() {
         )}
 
         <div className="space-y-1.5">
-          <Label>Skills</Label>
+          <Label>Compétences</Label>
           <TagInput value={skills} onChange={(tags) => setValue("skills", tags)} />
         </div>
 
         <div className="flex justify-end">
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save changes"}
+            {isSubmitting ? "Enregistrement..." : "Enregistrer les modifications"}
           </Button>
         </div>
       </form>
 
       <div className="space-y-4 rounded-lg border p-6">
-        <h2 className="text-lg font-semibold">Password &amp; Security</h2>
-        <p className="text-sm text-muted-foreground">Update the password you use to log in to InternSTB.</p>
+        <h2 className="text-lg font-semibold">Mot de passe &amp; sécurité</h2>
+        <p className="text-sm text-muted-foreground">Mettez à jour le mot de passe utilisé pour vous connecter à InternSTB.</p>
 
         <form onSubmit={passwordForm.handleSubmit(onChangePassword)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="currentPassword">Current password</Label>
+            <Label htmlFor="currentPassword">Mot de passe actuel</Label>
             <Input id="currentPassword" type="password" {...passwordForm.register("currentPassword")} />
             {passwordForm.formState.errors.currentPassword && (
               <p className="text-sm text-destructive">
@@ -355,14 +363,14 @@ export function ProfilePage() {
             )}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="newPassword">New password</Label>
+            <Label htmlFor="newPassword">Nouveau mot de passe</Label>
             <Input id="newPassword" type="password" {...passwordForm.register("newPassword")} />
             {passwordForm.formState.errors.newPassword && (
               <p className="text-sm text-destructive">{passwordForm.formState.errors.newPassword.message}</p>
             )}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="confirmNewPassword">Confirm new password</Label>
+            <Label htmlFor="confirmNewPassword">Confirmer le nouveau mot de passe</Label>
             <Input id="confirmNewPassword" type="password" {...passwordForm.register("confirmPassword")} />
             {passwordForm.formState.errors.confirmPassword && (
               <p className="text-sm text-destructive">
@@ -372,14 +380,14 @@ export function ProfilePage() {
           </div>
           <div className="flex justify-end">
             <Button type="submit" disabled={passwordForm.formState.isSubmitting}>
-              Update password
+              Mettre à jour le mot de passe
             </Button>
           </div>
         </form>
       </div>
 
       <div className="space-y-4 rounded-lg border p-6">
-        <h2 className="text-lg font-semibold">CV / Resume</h2>
+        <h2 className="text-lg font-semibold">CV</h2>
 
         {profile?.cvFileName && (
           <div className="flex items-center justify-between rounded-md bg-secondary p-4">
@@ -387,12 +395,12 @@ export function ProfilePage() {
               <Upload className="h-5 w-5" />
               <div>
                 <p className="text-sm font-medium">{profile.cvFileName}</p>
-                <p className="text-xs text-muted-foreground">Uploaded {new Date(profile.updatedAt).toLocaleDateString()}</p>
+                <p className="text-xs text-muted-foreground">Téléversé le {new Date(profile.updatedAt).toLocaleDateString()}</p>
               </div>
             </div>
             {profile.cvUrl && (
               <a href={profile.cvUrl} target="_blank" rel="noreferrer" className="text-sm underline underline-offset-2">
-                View
+                Voir
               </a>
             )}
           </div>
@@ -406,13 +414,15 @@ export function ProfilePage() {
           disabled={uploadCvMutation.isPending}
         >
           {uploadCvMutation.isPending
-            ? `Uploading ${selectedFileName ?? ""}...`
+            ? `Téléversement de ${selectedFileName ?? ""}...`
             : profile?.cvFileName
-              ? "Replace file"
-              : "Upload CV"}
+              ? "Remplacer le fichier"
+              : "Téléverser le CV"}
         </Button>
-        <p className="text-sm text-muted-foreground">PDF only, max 5MB.</p>
+        <p className="text-sm text-muted-foreground">PDF uniquement, 5 Mo maximum.</p>
       </div>
+
+      <CropImageDialog file={pictureToCrop} onCancel={() => setPictureToCrop(null)} onCropped={onPictureCropped} />
     </div>
   );
 }

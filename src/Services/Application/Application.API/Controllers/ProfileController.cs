@@ -61,6 +61,26 @@ public class ProfileController : ControllerBase
             return NotFound(new { message = ex.Message });
         }
     }
+    [HttpPut("me/picture")]
+    [Authorize(Roles = "Intern")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<ProfileResponse>> SetPicture(IFormFile file)
+    {
+        if (file is null || file.Length == 0)
+            return BadRequest(new { message = "No file provided." });
+
+        try
+        {
+            using var stream = file.OpenReadStream();
+            return Ok(await _service.SetProfilePictureAsync(CurrentUserId, stream, file.FileName));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+    
+    
 
     [HttpGet("{internId}")]
     [Authorize(Roles = "Department,Admin")]

@@ -18,7 +18,7 @@ public class ProjectPostedConsumer : IConsumer<ProjectPosted>
         var msg = context.Message;
         await _notificationService.LogEventAsync(
             nameof(ProjectPosted),
-            $"New project posted: {msg.Title}",
-            $"Project {msg.ProjectId} posted by department {msg.DepartmentId} on {msg.PostedAt:g}. Required skills: {string.Join(", ", msg.RequiredSkills)}.");
+            $"Nouveau projet publié : {msg.Title}",
+            $"Projet publié par le département {msg.DepartmentId} le {msg.PostedAt:g}. Compétences requises : {string.Join(", ", msg.RequiredSkills)}.");
     }
 }

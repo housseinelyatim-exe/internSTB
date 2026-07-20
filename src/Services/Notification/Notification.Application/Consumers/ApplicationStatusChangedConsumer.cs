@@ -19,8 +19,8 @@ public class ApplicationStatusChangedConsumer : IConsumer<ApplicationStatusChang
         await _notificationService.NotifyAsync(
             msg.InternId,
             nameof(ApplicationStatusChanged),
-            $"Your application status changed to {msg.NewStatus}",
-            $"Your application (id {msg.ApplicationId}) moved from {msg.OldStatus} to {msg.NewStatus}." +
-            (string.IsNullOrEmpty(msg.ReviewerNote) ? "" : $" Reviewer note: {msg.ReviewerNote}"));
+            $"Le statut de votre candidature a changé : {StatusLabels.French(msg.NewStatus)}",
+            $"Votre candidature est passée de « {StatusLabels.French(msg.OldStatus)} » à « {StatusLabels.French(msg.NewStatus)} »." +
+            (string.IsNullOrEmpty(msg.ReviewerNote) ? "" : $"\n\nRetour du recruteur : {msg.ReviewerNote}"));
     }
 }

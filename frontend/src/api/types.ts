@@ -12,9 +12,9 @@ export const Role = {
 export type Role = (typeof Role)[keyof typeof Role];
 
 export const roleLabels: Record<Role, string> = {
-  [Role.Admin]: "Admin",
-  [Role.Department]: "Department",
-  [Role.Intern]: "Intern",
+  [Role.Admin]: "Administrateur",
+  [Role.Department]: "Département",
+  [Role.Intern]: "Stagiaire",
 };
 
 export const ProjectStatus = {
@@ -32,10 +32,10 @@ export const ApplicationStatus = {
 export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
 
 export const applicationStatusLabels: Record<ApplicationStatus, string> = {
-  [ApplicationStatus.Submitted]: "Submitted",
-  [ApplicationStatus.Reviewed]: "Reviewed",
-  [ApplicationStatus.Accepted]: "Accepted",
-  [ApplicationStatus.Rejected]: "Rejected",
+  [ApplicationStatus.Submitted]: "Soumise",
+  [ApplicationStatus.Reviewed]: "En cours d'examen",
+  [ApplicationStatus.Accepted]: "Acceptée",
+  [ApplicationStatus.Rejected]: "Refusée",
 };
 
 export const Gender = {
@@ -54,11 +54,11 @@ export const EducationLevel = {
 export type EducationLevel = (typeof EducationLevel)[keyof typeof EducationLevel];
 
 export const educationLevelLabels: Record<EducationLevel, string> = {
-  [EducationLevel.HighSchool]: "High School",
-  [EducationLevel.Bachelor]: "Bachelor",
+  [EducationLevel.HighSchool]: "Lycée",
+  [EducationLevel.Bachelor]: "Licence",
   [EducationLevel.Master]: "Master",
-  [EducationLevel.Engineering]: "Engineering",
-  [EducationLevel.Doctorate]: "Doctorate",
+  [EducationLevel.Engineering]: "Ingénierie",
+  [EducationLevel.Doctorate]: "Doctorat",
 };
 
 // ---- Auth ----

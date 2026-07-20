@@ -14,14 +14,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { TagInput } from "@/components/TagInput";
 
 const projectSchema = z.object({
-  title: z.string().min(1, "Project title is required"),
-  description: z.string().min(1, "Description is required"),
+  title: z.string().min(1, "Le titre du projet est requis"),
+  description: z.string().min(1, "La description est requise"),
   requiredSkills: z.array(z.string()),
   capacity: z
     .string()
-    .min(1, "Capacity is required")
-    .refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1, "Capacity must be at least 1"),
-  deadline: z.string().min(1, "Deadline is required"),
+    .min(1, "La capacité est requise")
+    .refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1, "La capacité doit être d'au moins 1"),
+  deadline: z.string().min(1, "La date limite est requise"),
 });
 
 type ProjectForm = z.infer<typeof projectSchema>;
@@ -79,22 +79,22 @@ export function ProjectFormPage() {
       return isEditMode ? internshipsApi.updateInternship(id!, payload) : internshipsApi.createInternship(payload);
     },
     onSuccess: () => {
-      toast.success(isEditMode ? "Project updated." : "Project published.");
+      toast.success(isEditMode ? "Projet mis à jour." : "Projet publié.");
       queryClient.invalidateQueries({ queryKey: ["internships"] });
       navigate("/department/projects");
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, "Could not save the project.")),
+    onError: (error) => toast.error(getApiErrorMessage(error, "Impossible d'enregistrer le projet.")),
   });
 
   const requiredSkills = watch("requiredSkills");
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">{isEditMode ? "Edit Project" : "Post a New Project"}</h1>
+      <h1 className="text-2xl font-semibold">{isEditMode ? "Modifier le projet" : "Publier un nouveau projet"}</h1>
 
       <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-4 rounded-lg border p-6">
         <div className="space-y-1.5">
-          <Label htmlFor="title">Project title</Label>
+          <Label htmlFor="title">Titre du projet</Label>
           <Input id="title" {...register("title")} />
           {errors.title && <p className="text-sm text-destructive">{errors.title.message}</p>}
         </div>
@@ -106,18 +106,18 @@ export function ProjectFormPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label>Required skills</Label>
+          <Label>Compétences requises</Label>
           <TagInput value={requiredSkills} onChange={(tags) => setValue("requiredSkills", tags)} />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="capacity">Capacity</Label>
+            <Label htmlFor="capacity">Capacité</Label>
             <Input id="capacity" type="number" min={1} {...register("capacity")} />
             {errors.capacity && <p className="text-sm text-destructive">{errors.capacity.message}</p>}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="deadline">Application deadline</Label>
+            <Label htmlFor="deadline">Date limite de candidature</Label>
             <Controller
               control={control}
               name="deadline"
@@ -129,10 +129,10 @@ export function ProjectFormPage() {
 
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={() => navigate("/department/projects")}>
-            Cancel
+            Annuler
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : isEditMode ? "Save changes" : "Publish Project"}
+            {isSubmitting ? "Enregistrement..." : isEditMode ? "Enregistrer les modifications" : "Publier le projet"}
           </Button>
         </div>
       </form>

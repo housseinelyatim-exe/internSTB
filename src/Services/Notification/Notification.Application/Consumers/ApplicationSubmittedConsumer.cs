@@ -20,7 +20,7 @@ public class ApplicationSubmittedConsumer : IConsumer<ApplicationSubmitted>
         await _notificationService.NotifyAsync(
             msg.InternId,
             nameof(ApplicationSubmitted),
-            "Application submitted",
-            $"Your application (id {msg.ApplicationId}) for project {msg.ProjectId} was submitted on {msg.SubmittedAt:g}.");
+            "Candidature envoyée",
+            $"Votre candidature pour ce projet a bien été envoyée le {msg.SubmittedAt:g}. Vous serez notifié dès qu'un recruteur l'aura examinée.");
     }
 }

@@ -10,4 +10,5 @@ public class User
     public DateTime CreatedAt { get; set; }
     public string? PasswordResetTokenHash { get; set; }
     public DateTime? PasswordResetTokenExpiresAt { get; set; }
+    public bool IsActive { get; set; } = true;
 }

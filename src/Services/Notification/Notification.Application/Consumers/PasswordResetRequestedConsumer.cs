@@ -25,7 +25,9 @@ public class PasswordResetRequestedConsumer : IConsumer<PasswordResetRequested>
         await _notificationService.NotifyAsync(
             msg.UserId,
             nameof(PasswordResetRequested),
-            "Reset your InternSTB password",
-            $"Click the link below to reset your password. This link expires in 30 minutes.\n\n{resetLink}");
+            "Réinitialisez votre mot de passe InternSTB",
+            "Nous avons reçu une demande de réinitialisation de votre mot de passe. Cliquez sur le bouton ci-dessous pour en choisir un nouveau. Ce lien expire dans 30 minutes.",
+            resetLink,
+            "Réinitialiser mon mot de passe");
     }
 }

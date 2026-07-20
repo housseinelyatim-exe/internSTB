@@ -25,13 +25,13 @@ export function MyApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">My Applications</h1>
+      <h1 className="text-2xl font-semibold">Mes candidatures</h1>
 
-      {isLoading && <p className="text-muted-foreground">Loading applications...</p>}
+      {isLoading && <p className="text-muted-foreground">Chargement des candidatures...</p>}
 
       {!isLoading && applications?.length === 0 && (
         <p className="text-muted-foreground">
-          You haven't applied to any internships yet — browse open internships to get started.
+          Vous n'avez encore postulé à aucun stage — parcourez les stages ouverts pour commencer.
         </p>
       )}
 
@@ -40,10 +40,10 @@ export function MyApplicationsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Internship</TableHead>
-                <TableHead>Applied</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Feedback</TableHead>
+                <TableHead>Stage</TableHead>
+                <TableHead>Postulé le</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Retour</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -71,7 +71,7 @@ export function MyApplicationsPage() {
                         to={`/internships/${application.projectId}`}
                         className="text-sm underline underline-offset-2"
                       >
-                        View
+                        Voir
                       </Link>
                     </TableCell>
                   </TableRow>

@@ -60,6 +60,8 @@ public class AuthService
         var user = await _userRepository.GetByEmailAsync(request.Email);
         if (user is null || !_passwordHasher.Verify(request.Password, user.PasswordHash))
             throw new UnauthorizedAccessException("Invalid email or password.");
+        if (!user.IsActive)
+            throw new UnauthorizedAccessException("This account has been suspended. Contact an administrator.");
         var token = _jwtTokenGenerator.GenerateToken(user);
         return new AuthResponse
         {

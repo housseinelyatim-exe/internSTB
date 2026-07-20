@@ -12,5 +12,7 @@ public class InternProfile
     public List<string> Skills { get; set; } = new();
     public string? CvUrl { get; set; }
     public string? CvFileName { get; set; }
+    public Gender? Gender { get; set; }
+    public string? ProfilePictureUrl { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

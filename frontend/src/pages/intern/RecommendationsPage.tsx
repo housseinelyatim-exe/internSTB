@@ -20,16 +20,16 @@ export function RecommendationsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Recommended For You</h1>
+      <h1 className="text-2xl font-semibold">Recommandé pour vous</h1>
       <p className="text-muted-foreground">
-        Ranked by AI based on your skills and profile. Updates automatically as new projects are posted.
+        Classé par IA selon vos compétences et votre profil. Mise à jour automatique à chaque nouveau projet publié.
       </p>
 
-      {isLoading && <p className="text-muted-foreground">Loading recommendations...</p>}
+      {isLoading && <p className="text-muted-foreground">Chargement des recommandations...</p>}
 
       {!isLoading && recommendations?.recommendations.length === 0 && (
         <p className="text-muted-foreground">
-          No recommendations yet — make sure your profile has skills listed, then check back soon.
+          Aucune recommandation pour le moment — assurez-vous que votre profil contient des compétences, puis revenez bientôt.
         </p>
       )}
 
@@ -39,9 +39,9 @@ export function RecommendationsPage() {
           return (
             <div key={entry.projectId} className="flex flex-col gap-3 rounded-lg border p-4">
               <div className="flex items-center justify-between">
-                <Badge variant="secondary">{internship ? "Engineering" : "Project"}</Badge>
+                <Badge variant="secondary">{internship ? "Ingénierie" : "Projet"}</Badge>
                 <Badge className="bg-green-600 text-white hover:bg-green-600">
-                  {Math.round(entry.score)}% Match
+                  {Math.round(entry.score)} % de compatibilité
                 </Badge>
               </div>
               <h3 className="font-semibold">{entry.title}</h3>
@@ -59,7 +59,7 @@ export function RecommendationsPage() {
               )}
               <div className="mt-auto flex justify-end pt-2">
                 <Button size="sm" asChild>
-                  <Link to={`/internships/${entry.projectId}`}>View &amp; Apply</Link>
+                  <Link to={`/internships/${entry.projectId}`}>Voir et postuler</Link>
                 </Button>
               </div>
             </div>

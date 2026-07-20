@@ -1,9 +1,12 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import * as profileApi from "@/api/profile";
 import { Role } from "@/api/types";
 import { Logo } from "@/components/Logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/UserAvatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,25 +24,31 @@ interface NavItem {
 
 const NAV_ITEMS: Record<Role, NavItem[]> = {
   [Role.Intern]: [
-    { label: "Browse Internships", to: "/internships" },
-    { label: "Recommendations", to: "/recommendations" },
-    { label: "My Applications", to: "/applications/mine" },
-    { label: "Profile", to: "/profile" },
+    { label: "Parcourir les stages", to: "/internships" },
+    { label: "Recommandations", to: "/recommendations" },
+    { label: "Mes candidatures", to: "/applications/mine" },
+    { label: "Profil", to: "/profile" },
   ],
   [Role.Department]: [
-    { label: "My Projects", to: "/department/projects" },
-    { label: "Post a Project", to: "/department/projects/new" },
-    { label: "Applications", to: "/department/applications" },
+    { label: "Mes projets", to: "/department/projects" },
+    { label: "Publier un projet", to: "/department/projects/new" },
+    { label: "Candidatures", to: "/department/applications" },
   ],
   [Role.Admin]: [
-    { label: "Oversight", to: "/admin/oversight" },
-    { label: "Accounts", to: "/admin/accounts" },
+    { label: "Supervision", to: "/admin/oversight" },
+    { label: "Comptes", to: "/admin/accounts" },
   ],
 };
 
 export function AppHeader() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const { data: profile } = useQuery({
+    queryKey: ["profile", "me"],
+    queryFn: profileApi.getMyProfile,
+    enabled: user?.role === Role.Intern,
+  });
 
   if (!user) return null;
 
@@ -56,7 +65,7 @@ export function AppHeader() {
       <div className="flex items-center gap-3">
         <Logo />
         {user.role === Role.Admin && (
-          <span className="text-sm font-medium text-muted-foreground">Admin</span>
+          <span className="text-sm font-medium text-muted-foreground">Administrateur</span>
         )}
       </div>
 
@@ -81,9 +90,13 @@ export function AppHeader() {
 
       <DropdownMenu>
         <DropdownMenuTrigger className="flex items-center gap-1 outline-none">
-          <Avatar className="h-9 w-9">
-            <AvatarFallback>{initial}</AvatarFallback>
-          </Avatar>
+          {user.role === Role.Intern ? (
+            <UserAvatar pictureUrl={profile?.profilePictureUrl} gender={profile?.gender} className="h-9 w-9" />
+          ) : (
+            <Avatar className="h-9 w-9">
+              <AvatarFallback>{initial}</AvatarFallback>
+            </Avatar>
+          )}
           <ChevronDown className="h-4 w-4 text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -91,7 +104,7 @@ export function AppHeader() {
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleLogout}>
             <LogOut className="mr-2 h-4 w-4" />
-            Log out
+            Déconnexion
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

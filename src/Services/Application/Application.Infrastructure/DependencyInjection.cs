@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<InternProfileService>();
         services.AddScoped<ApplicationService>();
         services.AddScoped<ICvStorageService, S3CvStorageService>();
+		services.AddScoped<IProfilePictureStorageService, CloudinaryProfilePictureStorageService>();
         return services;
     }
 }

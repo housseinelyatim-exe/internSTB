@@ -126,33 +126,33 @@ export function ReviewApplicationsPage() {
       setDecision(null);
       setFeedbackText("");
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, "Could not update the application.")),
+    onError: (error) => toast.error(getApiErrorMessage(error, "Impossible de mettre à jour la candidature.")),
   });
 
   const viewingProfile = viewingProfileQuery.data;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Applications</h1>
+      <h1 className="text-2xl font-semibold">Candidatures</h1>
 
-      {isLoading && <p className="text-muted-foreground">Loading applications...</p>}
+      {isLoading && <p className="text-muted-foreground">Chargement des candidatures...</p>}
 
       {!isLoading && myApplications.length === 0 && (
-        <p className="text-muted-foreground">No one has applied to your projects yet.</p>
+        <p className="text-muted-foreground">Personne n'a encore postulé à vos projets.</p>
       )}
 
       {applicationsByProject.length > 0 && (
         <div className="space-y-6">
           {applicationsByProject.map(({ projectId, project, applications: projectApplications }) => (
             <div key={projectId} className="space-y-2">
-              <h2 className="text-lg font-semibold">{project?.title ?? "Unknown project"}</h2>
+              <h2 className="text-lg font-semibold">{project?.title ?? "Projet inconnu"}</h2>
               <div className="rounded-lg border">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Intern</TableHead>
-                      <TableHead>Applied</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>Stagiaire</TableHead>
+                      <TableHead>Postulé le</TableHead>
+                      <TableHead>Statut</TableHead>
                       <TableHead />
                     </TableRow>
                   </TableHeader>
@@ -199,7 +199,7 @@ export function ReviewApplicationsPage() {
                                     })
                                   }
                                 >
-                                  Reject
+                                  Refuser
                                 </Button>
                                 <Button
                                   size="sm"
@@ -212,11 +212,11 @@ export function ReviewApplicationsPage() {
                                     })
                                   }
                                 >
-                                  Accept
+                                  Accepter
                                 </Button>
                               </div>
                             ) : (
-                              <span className="text-sm text-muted-foreground">No action needed</span>
+                              <span className="text-sm text-muted-foreground">Aucune action requise</span>
                             )}
                           </TableCell>
                         </TableRow>
@@ -233,11 +233,11 @@ export function ReviewApplicationsPage() {
       <Dialog open={Boolean(viewingInternId)} onOpenChange={(open) => !open && setViewingInternId(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Intern Profile</DialogTitle>
+            <DialogTitle>Profil du stagiaire</DialogTitle>
           </DialogHeader>
-          {viewingProfileQuery.isLoading && <p className="text-muted-foreground">Loading...</p>}
+          {viewingProfileQuery.isLoading && <p className="text-muted-foreground">Chargement...</p>}
           {!viewingProfileQuery.isLoading && !viewingProfile && (
-            <p className="text-muted-foreground">This intern hasn't filled in their profile yet.</p>
+            <p className="text-muted-foreground">Ce stagiaire n'a pas encore rempli son profil.</p>
           )}
           {viewingProfile && (
             <div className="space-y-4 text-sm">
@@ -250,31 +250,31 @@ export function ReviewApplicationsPage() {
                 />
                 <div>
                   <p className="font-medium">{viewingProfile.fullName}</p>
-                  <p className="text-muted-foreground">{viewingProfile.gender === Gender.Female ? "Female" : "Male"}</p>
+                  <p className="text-muted-foreground">{viewingProfile.gender === Gender.Female ? "Femme" : "Homme"}</p>
                 </div>
               </div>
               <div>
-                <p className="text-muted-foreground">School</p>
+                <p className="text-muted-foreground">École</p>
                 <p className="font-medium">{viewingProfile.school}</p>
               </div>
               <div>
-                <p className="text-muted-foreground">Education level</p>
+                <p className="text-muted-foreground">Niveau d'études</p>
                 <p className="font-medium">{educationLevelLabels[viewingProfile.educationLevel]}</p>
               </div>
               {viewingProfile.nationalIdNumber && (
                 <div>
-                  <p className="text-muted-foreground">National ID number</p>
+                  <p className="text-muted-foreground">Numéro de carte d'identité nationale</p>
                   <p className="font-medium">{viewingProfile.nationalIdNumber}</p>
                 </div>
               )}
               {viewingProfile.passportNumber && (
                 <div>
-                  <p className="text-muted-foreground">Passport number</p>
+                  <p className="text-muted-foreground">Numéro de passeport</p>
                   <p className="font-medium">{viewingProfile.passportNumber}</p>
                 </div>
               )}
               <div>
-                <p className="text-muted-foreground">Skills</p>
+                <p className="text-muted-foreground">Compétences</p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {viewingProfile.skills.map((skill) => (
                     <Badge key={skill} variant="secondary">
@@ -285,7 +285,7 @@ export function ReviewApplicationsPage() {
               </div>
               {viewingProfile.cvUrl && (
                 <a href={viewingProfile.cvUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                  View CV ({viewingProfile.cvFileName})
+                  Voir le CV ({viewingProfile.cvFileName})
                 </a>
               )}
             </div>
@@ -297,24 +297,24 @@ export function ReviewApplicationsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {decision?.to === ApplicationStatus.Accepted ? "Accept application" : "Reject application"}
+              {decision?.to === ApplicationStatus.Accepted ? "Accepter la candidature" : "Refuser la candidature"}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
             <label htmlFor="feedback" className="text-sm text-muted-foreground">
-              Feedback for the intern (optional) — this will be emailed to them.
+              Retour pour le stagiaire (facultatif) — ce message lui sera envoyé par e-mail.
             </label>
             <Textarea
               id="feedback"
               rows={4}
               value={feedbackText}
               onChange={(e) => setFeedbackText(e.target.value)}
-              placeholder="e.g. Great profile, but we're looking for more experience with..."
+              placeholder="ex. Profil intéressant, mais nous recherchons plus d'expérience en..."
             />
           </div>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setDecision(null)} disabled={statusMutation.isPending}>
-              Cancel
+              Annuler
             </Button>
             <Button
               disabled={statusMutation.isPending}
@@ -326,7 +326,7 @@ export function ReviewApplicationsPage() {
                 })
               }
             >
-              Confirm {decision?.to === ApplicationStatus.Accepted ? "accept" : "reject"}
+              Confirmer {decision?.to === ApplicationStatus.Accepted ? "l'acceptation" : "le refus"}
             </Button>
           </DialogFooter>
         </DialogContent>

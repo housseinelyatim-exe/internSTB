@@ -39,7 +39,7 @@ export function TagInput({ value, onChange, placeholder }: TagInputProps) {
               type="button"
               onClick={() => onChange(value.filter((t) => t !== tag))}
               className="ml-0.5"
-              aria-label={`Remove ${tag}`}
+              aria-label={`Supprimer ${tag}`}
             >
               <X className="h-3 w-3" />
             </button>
@@ -51,7 +51,7 @@ export function TagInput({ value, onChange, placeholder }: TagInputProps) {
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={commitDraft}
-        placeholder={placeholder ?? "Type a skill and press Enter"}
+        placeholder={placeholder ?? "Saisissez une compétence et appuyez sur Entrée"}
       />
     </div>
   );

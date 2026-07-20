@@ -15,13 +15,13 @@ import { Controller } from "react-hook-form";
 
 const registerSchema = z
   .object({
-    email: z.string().min(1, "Email is required").email("Enter a valid email"),
-    password: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    email: z.string().min(1, "L'e-mail est requis").email("Saisissez un e-mail valide"),
+    password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+    confirmPassword: z.string().min(1, "Veuillez confirmer votre mot de passe"),
     role: z.union([z.literal(Role.Intern), z.literal(Role.Department)]),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: "Les mots de passe ne correspondent pas",
     path: ["confirmPassword"],
   });
 
@@ -50,21 +50,21 @@ export function RegisterPage() {
       });
       navigate(homePathForRole(user.role), { replace: true });
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Could not create your account."));
+      toast.error(getApiErrorMessage(error, "Impossible de créer votre compte."));
     }
   }
 
   return (
     <AuthLayout>
       <div className="space-y-4">
-          <h1 className="text-2xl font-semibold">Create your account</h1>
+          <h1 className="text-2xl font-semibold">Créez votre compte</h1>
           <p className="text-sm text-muted-foreground">
-            Join as an Intern to find projects, or as a Department to post them.
+            Inscrivez-vous en tant que Stagiaire pour trouver des projets, ou en tant que Département pour en publier.
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="role">I am a</Label>
+              <Label htmlFor="role">Je suis un(e)</Label>
               <Controller
                 control={control}
                 name="role"
@@ -77,8 +77,8 @@ export function RegisterPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={String(Role.Intern)}>Intern</SelectItem>
-                      <SelectItem value={String(Role.Department)}>Department</SelectItem>
+                      <SelectItem value={String(Role.Intern)}>Stagiaire</SelectItem>
+                      <SelectItem value={String(Role.Department)}>Département</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -86,19 +86,19 @@ export function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="you@example.com" {...register("email")} />
+              <Label htmlFor="email">E-mail</Label>
+              <Input id="email" type="email" placeholder="vous@example.com" {...register("email")} />
               {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Mot de passe</Label>
               <Input id="password" type="password" {...register("password")} />
               {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
+              <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
               <Input id="confirmPassword" type="password" {...register("confirmPassword")} />
               {errors.confirmPassword && (
                 <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>
@@ -106,14 +106,14 @@ export function RegisterPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Creating account..." : "Create account"}
+              {isSubmitting ? "Création du compte..." : "Créer le compte"}
             </Button>
           </form>
 
           <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
+            Vous avez déjà un compte ?{" "}
             <Link to="/login" className="underline underline-offset-2">
-              Log in
+              Se connecter
             </Link>
           </p>
       </div>

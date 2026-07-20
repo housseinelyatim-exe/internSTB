@@ -11,12 +11,18 @@ public class InternProfileService
     private readonly IInternProfileRepository _repository;
     private readonly IPublishEndpoint _publishEndpoint;
     private readonly ICvStorageService _cvStorageService;
+    private readonly IProfilePictureStorageService _profilePictureStorageService;
 
-    public InternProfileService(IInternProfileRepository repository, IPublishEndpoint publishEndpoint, ICvStorageService cvStorageService)
+    public InternProfileService(
+        IInternProfileRepository repository,
+        IPublishEndpoint publishEndpoint,
+        ICvStorageService cvStorageService,
+        IProfilePictureStorageService profilePictureStorageService)
     {
         _repository = repository;
         _publishEndpoint = publishEndpoint;
         _cvStorageService = cvStorageService;
+        _profilePictureStorageService = profilePictureStorageService;
     }
 
     public async Task<ProfileResponse?> GetByInternIdAsync(Guid internId)
@@ -24,6 +30,19 @@ public class InternProfileService
         var profile = await _repository.GetByInternIdAsync(internId);
         return profile is null ? null : ToResponse(profile);
     }
+	
+	public async Task<ProfileResponse> SetProfilePictureAsync(Guid internId, Stream fileStream, string fileName)
+{
+    var profile = await _repository.GetByInternIdAsync(internId);
+    if (profile is null)
+        throw new KeyNotFoundException("Create a profile before uploading a picture.");
+
+    profile.ProfilePictureUrl = await _profilePictureStorageService.UploadAsync(fileStream, fileName, internId);
+    profile.UpdatedAt = DateTime.UtcNow;
+    await _repository.UpdateAsync(profile);
+
+    return ToResponse(profile);
+}
 
     public async Task<ProfileResponse> UpsertAsync(UpdateProfileRequest request, Guid internId)
     {
@@ -43,6 +62,7 @@ public class InternProfileService
                 Id = Guid.NewGuid(),
                 InternId = internId,
                 FullName = request.FullName,
+                Gender = request.Gender,
                 NationalIdNumber = request.NationalIdNumber,
                 PassportNumber = request.PassportNumber,
                 School = request.School,
@@ -55,6 +75,7 @@ public class InternProfileService
         else
         {
             profile.FullName = request.FullName;
+            profile.Gender = request.Gender;
             profile.NationalIdNumber = request.NationalIdNumber;
             profile.PassportNumber = request.PassportNumber;
             profile.School = request.School;
@@ -88,6 +109,7 @@ public class InternProfileService
         Id = profile.Id,
         InternId = profile.InternId,
         FullName = profile.FullName,
+        Gender = profile.Gender,
         NationalIdNumber = profile.NationalIdNumber,
         PassportNumber = profile.PassportNumber,
         School = profile.School,
@@ -95,6 +117,7 @@ public class InternProfileService
         Skills = profile.Skills,
         CvUrl = profile.CvUrl is not null ? _cvStorageService.GetPresignedUrl(profile.CvUrl) : null,
         CvFileName = profile.CvFileName,
+        ProfilePictureUrl = profile.ProfilePictureUrl,
         UpdatedAt = profile.UpdatedAt
     };
 }

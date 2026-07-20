@@ -61,6 +61,8 @@ services:
     environment:
       ConnectionStrings__Application: "Host=postgres;Port=5432;Database=internstb;Username=postgres;Password=postgres"
       RabbitMq__Host: "rabbitmq"
+      Cloudinary__ApiKey: "${CLOUDINARY_API_KEY}"
+      Cloudinary__ApiSecret: "${CLOUDINARY_API_SECRET}"
     volumes:
       # Mounts the host's AWS CLI credentials read-only so the S3-backed
       # Profile/CV endpoints can construct their IAmazonS3 client locally —
@@ -83,6 +85,8 @@ services:
       ConnectionStrings__Notification: "Host=postgres;Port=5432;Database=internstb;Username=postgres;Password=postgres"
       RabbitMq__Host: "rabbitmq"
       Services__IdentityUrl: "http://identity-api:8080"
+      SendGrid__ApiKey: "${SENDGRID_API_KEY}"
+      SendGrid__FromEmail: "${SENDGRID_FROM_EMAIL}"
     ports:
       - "5200:8080"
     depends_on:

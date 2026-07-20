@@ -12,11 +12,11 @@ import { Label } from "@/components/ui/label";
 
 const schema = z
   .object({
-    newPassword: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    newPassword: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+    confirmPassword: z.string().min(1, "Veuillez confirmer votre mot de passe"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: "Les mots de passe ne correspondent pas",
     path: ["confirmPassword"],
   });
 
@@ -36,53 +36,53 @@ export function ResetPasswordPage() {
   async function onSubmit(values: ResetPasswordForm) {
     try {
       await authApi.resetPassword({ token, newPassword: values.newPassword });
-      toast.success("Password reset successfully. Please log in.");
+      toast.success("Mot de passe réinitialisé avec succès. Veuillez vous connecter.");
       navigate("/login", { replace: true });
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "This reset link is invalid or has expired."));
+      toast.error(getApiErrorMessage(error, "Ce lien de réinitialisation est invalide ou a expiré."));
     }
   }
 
   return (
     <AuthLayout>
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">Set a new password</h1>
+        <h1 className="text-2xl font-semibold">Définir un nouveau mot de passe</h1>
 
         {!token ? (
           <p className="rounded-md bg-destructive/10 p-4 text-sm text-destructive">
-            This reset link is missing its token. Please request a new one from the{" "}
+            Ce lien de réinitialisation n'a pas de jeton. Veuillez en demander un nouveau depuis la page{" "}
             <Link to="/forgot-password" className="underline underline-offset-2">
-              forgot password
-            </Link>{" "}
-            page.
+              mot de passe oublié
+            </Link>
+            .
           </p>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="newPassword">New password</Label>
+              <Label htmlFor="newPassword">Nouveau mot de passe</Label>
               <Input id="newPassword" type="password" {...register("newPassword")} />
               {errors.newPassword && <p className="text-sm text-destructive">{errors.newPassword.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="confirmPassword">Confirm new password</Label>
+              <Label htmlFor="confirmPassword">Confirmer le nouveau mot de passe</Label>
               <Input id="confirmPassword" type="password" {...register("confirmPassword")} />
               {errors.confirmPassword && (
                 <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>
               )}
             </div>
 
-            <p className="text-sm text-muted-foreground">Must be at least 8 characters.</p>
+            <p className="text-sm text-muted-foreground">Doit contenir au moins 8 caractères.</p>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Resetting..." : "Reset password"}
+              {isSubmitting ? "Réinitialisation..." : "Réinitialiser le mot de passe"}
             </Button>
           </form>
         )}
 
         <p className="text-center text-sm">
           <Link to="/login" className="underline underline-offset-2">
-            ← Back to Log in
+            ← Retour à la connexion
           </Link>
         </p>
       </div>

@@ -38,16 +38,16 @@ export function MyProjectsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">My Projects</h1>
+        <h1 className="text-2xl font-semibold">Mes projets</h1>
         <Button asChild>
-          <Link to="/department/projects/new">+ New Project</Link>
+          <Link to="/department/projects/new">+ Nouveau projet</Link>
         </Button>
       </div>
 
-      {isLoading && <p className="text-muted-foreground">Loading projects...</p>}
+      {isLoading && <p className="text-muted-foreground">Chargement des projets...</p>}
 
       {!isLoading && myProjects.length === 0 && (
-        <p className="text-muted-foreground">You haven't posted any projects yet.</p>
+        <p className="text-muted-foreground">Vous n'avez publié aucun projet pour le moment.</p>
       )}
 
       {myProjects.length > 0 && (
@@ -55,10 +55,10 @@ export function MyProjectsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Project</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Applicants</TableHead>
-                <TableHead>Deadline</TableHead>
+                <TableHead>Projet</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Candidats</TableHead>
+                <TableHead>Date limite</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -68,7 +68,7 @@ export function MyProjectsPage() {
                   <TableCell className="font-medium">{project.title}</TableCell>
                   <TableCell>
                     <Badge variant={project.status === ProjectStatus.Open ? "secondary" : "outline"}>
-                      {project.status === ProjectStatus.Open ? "Open" : "Closed"}
+                      {project.status === ProjectStatus.Open ? "Ouvert" : "Fermé"}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
@@ -82,7 +82,7 @@ export function MyProjectsPage() {
                       to={`/department/projects/${project.id}/edit`}
                       className="text-sm underline underline-offset-2"
                     >
-                      Edit
+                      Modifier
                     </Link>
                   </TableCell>
                 </TableRow>

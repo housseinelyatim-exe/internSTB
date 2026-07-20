@@ -30,6 +30,12 @@ spec:
               value: "internstb-cvs-878235034144"
             - name: Aws__Region
               value: "eu-west-3"
+            - name: Cloudinary__CloudName
+              value: "yjul0ri2"
+            - name: Cloudinary__ApiKey
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: CLOUDINARY_API_KEY } }
+            - name: Cloudinary__ApiSecret
+              valueFrom: { secretKeyRef: { name: internstb-secrets, key: CLOUDINARY_API_SECRET } }
 ---
 apiVersion: v1
 kind: Service

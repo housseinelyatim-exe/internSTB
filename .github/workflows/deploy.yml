@@ -32,6 +32,9 @@ jobs:
           - service: recommendation
             dockerfile: src/Services/Recommendation/Dockerfile
             context: src/Services/Recommendation
+          - service: frontend
+            dockerfile: frontend/Dockerfile
+            context: .
     steps:
       - uses: actions/checkout@v4
 
@@ -91,6 +94,7 @@ jobs:
             kubectl set image deployment/notification-api notification-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-notification:${{ github.sha }}
             kubectl set image deployment/gateway-api gateway-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-gateway:${{ github.sha }}
             kubectl set image deployment/recommendation-api recommendation-api=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-recommendation:${{ github.sha }}
+            kubectl set image deployment/frontend frontend=878235034144.dkr.ecr.eu-west-3.amazonaws.com/internstb-frontend:${{ github.sha }}
 
             kubectl rollout status deployment/identity-api --timeout=120s
             kubectl rollout status deployment/internship-api --timeout=120s
@@ -98,3 +102,4 @@ jobs:
             kubectl rollout status deployment/notification-api --timeout=120s
             kubectl rollout status deployment/gateway-api --timeout=120s
             kubectl rollout status deployment/recommendation-api --timeout=120s
+            kubectl rollout status deployment/frontend --timeout=120s

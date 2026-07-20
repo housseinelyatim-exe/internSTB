@@ -30,3 +30,5 @@ spec:
               value: "https://internstb.houssein.app"
             - name: SendGrid__ApiKey
               valueFrom: { secretKeyRef: { name: internstb-secrets, key: SENDGRID_API_KEY } }
+            - name: SendGrid__FromEmail
+              value: "internSTB.dev@gmail.com"

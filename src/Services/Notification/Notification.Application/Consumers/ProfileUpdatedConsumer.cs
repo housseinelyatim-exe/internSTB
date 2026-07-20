@@ -17,10 +17,9 @@ public class ProfileUpdatedConsumer : IConsumer<ProfileUpdated>
     public async Task Consume(ConsumeContext<ProfileUpdated> context)
     {
         var msg = context.Message;
-        await _notificationService.NotifyAsync(
-            msg.InternId,
+        await _notificationService.LogEventAsync(
             nameof(ProfileUpdated),
-            "Votre profil InternSTB a été mis à jour",
-            $"Votre profil a été mis à jour le {msg.UpdatedAt:g}. Compétences enregistrées : {string.Join(", ", msg.Skills)}.");
+            "Profil mis à jour",
+            $"Le profil de l'intern {msg.InternId} a été mis à jour le {msg.UpdatedAt:g}. Compétences enregistrées : {string.Join(", ", msg.Skills)}.");
     }
 }

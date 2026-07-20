@@ -15,7 +15,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       </div>
 
       <div className="relative hidden md:block">
-        <img src={stbBanner} alt="Siège de la STB" className="h-full w-full object-cover" />
+        <img src={stbBanner} alt="Équipe STB Bank" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-primary/20" />
       </div>
     </div>

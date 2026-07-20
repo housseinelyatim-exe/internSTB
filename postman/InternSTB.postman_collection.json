@@ -1,0 +1,461 @@
+{
+  "info": {
+    "name": "InternSTB API",
+    "description": "Full API surface for InternSTB, reached through the Gateway (`/api/...`). Organized by service. Login/Register requests auto-capture their JWT into collection variables so downstream requests just work — run folders top to bottom on a fresh environment.\n\nRole reference: Admin=0, Department=1, Intern=2. Application status: Submitted=0, Reviewed=1, Accepted=2, Rejected=3. Education level: HighSchool=0, Bachelor=1, Master=2, Engineering=3, Doctorate=4. Gender: Male=0, Female=1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://internstb.houssein.app" },
+    { "key": "internEmail", "value": "postman.intern@example.com" },
+    { "key": "internPassword", "value": "Password123!" },
+    { "key": "deptEmail", "value": "dept.tech@stb.tn" },
+    { "key": "deptPassword", "value": "Password123!" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "internToken", "value": "" },
+    { "key": "deptToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "internId", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "applicationId", "value": "" },
+    { "key": "resetToken", "value": "" },
+    { "key": "targetUserId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Identity - Auth",
+      "item": [
+        {
+          "name": "Register (Intern)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{internEmail}}\",\n  \"password\": \"{{internPassword}}\",\n  \"role\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] },
+            "description": "Only role 2 (Intern) is accepted here — Department/Admin self-registration is rejected with 403. Returns 409 if the email already exists (fine, just run Login next)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "    pm.collectionVariables.set('internToken', json.token);",
+                  "    const payload = JSON.parse(atob(json.token.split('.')[1]));",
+                  "    pm.collectionVariables.set('internId', payload.sub);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (Intern)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{internEmail}}\",\n  \"password\": \"{{internPassword}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "    pm.collectionVariables.set('internToken', json.token);",
+                  "    const payload = JSON.parse(atob(json.token.split('.')[1]));",
+                  "    pm.collectionVariables.set('internId', payload.sub);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (Department)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{deptEmail}}\",\n  \"password\": \"{{deptPassword}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "description": "Uses a department account seeded earlier (dept.tech@stb.tn / Password123!). Swap deptEmail/deptPassword variables if you don't have that seed data."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('deptToken', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "description": "Fill in adminEmail/adminPassword collection variables first — there's no seeded default since Admin accounts aren't self-registrable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('adminToken', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{internEmail}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "forgot-password"] },
+            "description": "Always returns 200 regardless of whether the email exists (no user enumeration). Triggers a real branded email via SendGrid if it does."
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"newPassword\": \"NewPassword123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "reset-password"] },
+            "description": "Set the resetToken variable to the raw token from the email link (?token=...) before running — the token is single-use and expires after 30 minutes."
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{internPassword}}\",\n  \"newPassword\": \"{{internPassword}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/change-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "change-password"] },
+            "description": "Left new == current on purpose so this is safely re-runnable without locking yourself out. Change newPassword to actually rotate it."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Identity - Users (Admin)",
+      "item": [
+        {
+          "name": "Get User By Id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/users/{{internId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{internId}}"] },
+            "description": "No auth restriction — used internally by other services to resolve email/role from an ID."
+          }
+        },
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "Create Account (Department/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.department@stb.tn\",\n  \"password\": \"Password123!\",\n  \"role\": 1\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] },
+            "description": "Admin-only. role 1 = Department, role 0 = Admin. This is the only way to create non-Intern accounts."
+          }
+        },
+        {
+          "name": "Suspend / Activate User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" },
+            "url": { "raw": "{{baseUrl}}/api/users/{{targetUserId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{targetUserId}}", "status"] },
+            "description": "Set targetUserId first (not the logged-in admin's own id — an admin can't suspend themselves, the API returns 400)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Internship",
+      "item": [
+        {
+          "name": "List Internships",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/internships", "host": ["{{baseUrl}}"], "path": ["api", "internships"] },
+            "description": "Public — no auth required."
+          }
+        },
+        {
+          "name": "Get Internship By Id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/internships/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "internships", "{{projectId}}"] }
+          }
+        },
+        {
+          "name": "Create Internship",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Test Internship\",\n  \"description\": \"Created via the Postman collection for API testing.\",\n  \"requiredSkills\": [\"C#\", \"React\"],\n  \"capacity\": 2,\n  \"deadline\": \"2026-12-31\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/internships", "host": ["{{baseUrl}}"], "path": ["api", "internships"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('projectId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Internship",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Test Internship (updated)\",\n  \"description\": \"Updated via the Postman collection.\",\n  \"requiredSkills\": [\"C#\", \"React\", \"SQL\"],\n  \"capacity\": 3,\n  \"deadline\": \"2026-12-31\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/internships/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "internships", "{{projectId}}"] },
+            "description": "Must be owned by the logged-in Department account, otherwise 403."
+          }
+        },
+        {
+          "name": "Delete Internship",
+          "request": {
+            "method": "DELETE",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/internships/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "internships", "{{projectId}}"] },
+            "description": "Disabled by default (not in a folder run) since it's destructive — run explicitly only when you mean it."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Application - Profile",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/profile/me", "host": ["{{baseUrl}}"], "path": ["api", "profile", "me"] },
+            "description": "404 until you've run 'Upsert My Profile' at least once."
+          }
+        },
+        {
+          "name": "Upsert My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Test Intern\",\n  \"gender\": 0,\n  \"school\": \"ENSI\",\n  \"educationLevel\": 3,\n  \"skills\": [\"C#\", \"React\", \"SQL\"],\n  \"nationalIdNumber\": \"12345678\",\n  \"passportNumber\": null\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/profile/me", "host": ["{{baseUrl}}"], "path": ["api", "profile", "me"] },
+            "description": "Exactly one of nationalIdNumber / passportNumber must be non-empty (400 otherwise)."
+          }
+        },
+        {
+          "name": "Upload My CV",
+          "request": {
+            "method": "PUT",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": [] }]
+            },
+            "url": { "raw": "{{baseUrl}}/api/profile/me/cv", "host": ["{{baseUrl}}"], "path": ["api", "profile", "me", "cv"] },
+            "description": "PDF only, 5MB max. Select a real file in the 'file' form field before sending — Postman can't ship one for you. Uploads to S3; response's cvUrl is a 15-minute presigned URL."
+          }
+        },
+        {
+          "name": "Upload My Picture",
+          "request": {
+            "method": "PUT",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": [] }]
+            },
+            "url": { "raw": "{{baseUrl}}/api/profile/me/picture", "host": ["{{baseUrl}}"], "path": ["api", "profile", "me", "picture"] },
+            "description": "Select an image file before sending. Uploads to Cloudinary; response's profilePictureUrl is a permanent public URL."
+          }
+        },
+        {
+          "name": "Get Profile By Intern Id",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/profile/{{internId}}", "host": ["{{baseUrl}}"], "path": ["api", "profile", "{{internId}}"] },
+            "description": "Department/Admin only — used to review an applicant's full profile."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Application - Applications",
+      "item": [
+        {
+          "name": "Apply To Internship",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "body": { "mode": "raw", "raw": "{\n  \"projectId\": \"{{projectId}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/applications", "host": ["{{baseUrl}}"], "path": ["api", "applications"] },
+            "description": "400 if this intern already applied to this project."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('applicationId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Applications",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/applications/mine", "host": ["{{baseUrl}}"], "path": ["api", "applications", "mine"] }
+          }
+        },
+        {
+          "name": "Get All Applications",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/applications", "host": ["{{baseUrl}}"], "path": ["api", "applications"] },
+            "description": "Department/Admin only. A Department sees applications platform-wide via this endpoint; the frontend filters client-side to their own projects."
+          }
+        },
+        {
+          "name": "Update Application Status -> Reviewed",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "body": { "mode": "raw", "raw": "{\n  \"status\": 1\n}" },
+            "url": { "raw": "{{baseUrl}}/api/applications/{{applicationId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "applications", "{{applicationId}}", "status"] },
+            "description": "State machine: Submitted(0) -> Reviewed(1) -> Accepted(2)/Rejected(3) only. Run this before Accept/Reject on a fresh application."
+          }
+        },
+        {
+          "name": "Update Application Status -> Accepted (with feedback)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": 2,\n  \"reviewerNote\": \"Great profile, welcome aboard!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/applications/{{applicationId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "applications", "{{applicationId}}", "status"] },
+            "description": "reviewerNote is optional but, when present, gets emailed to the intern via a branded SendGrid template."
+          }
+        },
+        {
+          "name": "Update Application Status -> Rejected (with feedback)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{deptToken}}", "type": "string" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": 3,\n  \"reviewerNote\": \"Strong candidate, but we're prioritizing other applicants for this round.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/applications/{{applicationId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "applications", "{{applicationId}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recommendation",
+      "item": [
+        {
+          "name": "Get My Recommendations",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{internToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/recommendations/for-me", "host": ["{{baseUrl}}"], "path": ["api", "recommendations", "for-me"] },
+            "description": "Empty list if this intern has no skills on file yet, or if no open projects have been bootstrapped/published since the service last restarted."
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+            "description": "Not routed through the Gateway's /api prefix — hits Recommendation.Service directly, so this only works when baseUrl points at the service itself (e.g. http://localhost:8000 locally), not through the Gateway in prod."
+          }
+        }
+      ]
+    }
+  ]
+}

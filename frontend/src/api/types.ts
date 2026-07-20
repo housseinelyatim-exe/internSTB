@@ -38,6 +38,12 @@ export const applicationStatusLabels: Record<ApplicationStatus, string> = {
   [ApplicationStatus.Rejected]: "Rejected",
 };
 
+export const Gender = {
+  Male: 0,
+  Female: 1,
+} as const;
+export type Gender = (typeof Gender)[keyof typeof Gender];
+
 export const EducationLevel = {
   HighSchool: 0,
   Bachelor: 1,
@@ -118,6 +124,7 @@ export interface ProfileResponse {
   id: string;
   internId: string;
   fullName: string;
+  gender?: Gender | null;
   nationalIdNumber?: string | null;
   passportNumber?: string | null;
   school: string;
@@ -125,11 +132,13 @@ export interface ProfileResponse {
   skills: string[];
   cvUrl?: string | null;
   cvFileName?: string | null;
+  profilePictureUrl?: string | null;
   updatedAt: string;
 }
 
 export interface UpdateProfileRequest {
   fullName: string;
+  gender: Gender;
   nationalIdNumber?: string | null;
   passportNumber?: string | null;
   school: string;

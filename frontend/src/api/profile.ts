@@ -48,3 +48,12 @@ export async function uploadMyCv(file: File): Promise<ProfileResponse> {
   });
   return data;
 }
+
+export async function uploadMyPicture(file: File): Promise<ProfileResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await apiClient.put<ProfileResponse>("/api/profile/me/picture", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data;
+}

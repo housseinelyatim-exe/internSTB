@@ -7,17 +7,24 @@ import { toast } from "sonner";
 import * as profileApi from "@/api/profile";
 import * as authApi from "@/api/auth";
 import { getApiErrorMessage } from "@/api/client";
-import { EducationLevel, educationLevelLabels } from "@/api/types";
+import { EducationLevel, educationLevelLabels, Gender } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TagInput } from "@/components/TagInput";
+import { UserAvatar } from "@/components/UserAvatar";
 import { Upload } from "lucide-react";
+
+const genderLabels: Record<Gender, string> = {
+  [Gender.Male]: "Male",
+  [Gender.Female]: "Female",
+};
 
 const profileSchema = z
   .object({
     fullName: z.string().min(1, "Full name is required"),
+    gender: z.nativeEnum(Gender),
     school: z.string().min(1, "School is required"),
     educationLevel: z.nativeEnum(EducationLevel),
     studentType: z.enum(["local", "international"]),
@@ -61,6 +68,7 @@ export function ProfilePage() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+  const pictureInputRef = useRef<HTMLInputElement>(null);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile", "me"],
@@ -79,6 +87,7 @@ export function ProfilePage() {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       fullName: "",
+      gender: Gender.Male,
       school: "",
       educationLevel: EducationLevel.Bachelor,
       studentType: "local",
@@ -92,6 +101,7 @@ export function ProfilePage() {
     if (profile) {
       reset({
         fullName: profile.fullName,
+        gender: profile.gender ?? Gender.Male,
         school: profile.school,
         educationLevel: profile.educationLevel,
         studentType: profile.passportNumber ? "international" : "local",
@@ -121,6 +131,15 @@ export function ProfilePage() {
     onError: (error) => toast.error(getApiErrorMessage(error, "Could not upload your CV.")),
   });
 
+  const uploadPictureMutation = useMutation({
+    mutationFn: profileApi.uploadMyPicture,
+    onSuccess: () => {
+      toast.success("Profile picture updated.");
+      queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Could not upload your picture.")),
+  });
+
   const changePasswordMutation = useMutation({
     mutationFn: authApi.changePassword,
     onSuccess: () => {
@@ -135,6 +154,7 @@ export function ProfilePage() {
   function onSaveProfile(values: ProfileForm) {
     saveProfileMutation.mutate({
       fullName: values.fullName,
+      gender: values.gender,
       school: values.school,
       educationLevel: values.educationLevel,
       skills: values.skills,
@@ -151,6 +171,13 @@ export function ProfilePage() {
     }
   }
 
+  function onPictureSelected(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (file) {
+      uploadPictureMutation.mutate(file);
+    }
+  }
+
   function onChangePassword(values: PasswordForm) {
     changePasswordMutation.mutate({
       currentPassword: values.currentPassword,
@@ -164,10 +191,40 @@ export function ProfilePage() {
 
   const skills = watch("skills");
   const studentType = watch("studentType");
+  const gender = watch("gender");
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">My Profile</h1>
+
+      <div className="flex items-center gap-4 rounded-lg border p-6">
+        <UserAvatar pictureUrl={profile?.profilePictureUrl} gender={gender} size="lg" className="size-20" />
+        <div className="space-y-2">
+          <input
+            ref={pictureInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={onPictureSelected}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => pictureInputRef.current?.click()}
+            disabled={uploadPictureMutation.isPending}
+          >
+            {uploadPictureMutation.isPending
+              ? "Uploading..."
+              : profile?.profilePictureUrl
+                ? "Change picture"
+                : "Upload picture"}
+          </Button>
+          <p className="text-sm text-muted-foreground">
+            Optional. If you don't upload one, a placeholder based on your gender is shown instead.
+          </p>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit(onSaveProfile)} className="space-y-4 rounded-lg border p-6">
         <h2 className="text-lg font-semibold">Personal Information</h2>
@@ -176,6 +233,31 @@ export function ProfilePage() {
           <Label htmlFor="fullName">Full name</Label>
           <Input id="fullName" {...register("fullName")} />
           {errors.fullName && <p className="text-sm text-destructive">{errors.fullName.message}</p>}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="gender">Gender</Label>
+          <Controller
+            control={control}
+            name="gender"
+            render={({ field }) => (
+              <Select
+                value={String(field.value)}
+                onValueChange={(value) => field.onChange(Number(value) as Gender)}
+              >
+                <SelectTrigger id="gender" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(genderLabels).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
         </div>
 
         <div className="space-y-1.5">

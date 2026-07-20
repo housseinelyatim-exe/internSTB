@@ -7,16 +7,24 @@ import * as usersApi from "@/api/users";
 import * as profileApi from "@/api/profile";
 import { useAuth } from "@/contexts/AuthContext";
 import { getApiErrorMessage } from "@/api/client";
-import { ApplicationStatus, applicationStatusLabels, educationLevelLabels } from "@/api/types";
+import { ApplicationStatus, applicationStatusLabels, educationLevelLabels, Gender } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { UserAvatar } from "@/components/UserAvatar";
 
 export function ReviewApplicationsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [viewingInternId, setViewingInternId] = useState<string | null>(null);
+  const [decision, setDecision] = useState<{
+    id: string;
+    from: ApplicationStatus;
+    to: ApplicationStatus;
+  } | null>(null);
+  const [feedbackText, setFeedbackText] = useState("");
 
   const { data: internships } = useQuery({
     queryKey: ["internships"],
@@ -37,6 +45,20 @@ export function ReviewApplicationsPage() {
     () => (applications ?? []).filter((a) => myProjectIds.has(a.projectId)),
     [applications, myProjectIds],
   );
+
+  const applicationsByProject = useMemo(() => {
+    const groups = new Map<string, typeof myApplications>();
+    myApplications.forEach((application) => {
+      const list = groups.get(application.projectId) ?? [];
+      list.push(application);
+      groups.set(application.projectId, list);
+    });
+    return [...groups.entries()].map(([projectId, apps]) => ({
+      projectId,
+      project: internships?.find((i) => i.id === projectId),
+      applications: apps,
+    }));
+  }, [myApplications, internships]);
 
   const internIds = useMemo(() => [...new Set(myApplications.map((a) => a.internId))], [myApplications]);
 
@@ -65,6 +87,14 @@ export function ReviewApplicationsPage() {
     return map;
   }, [internIds, profileQueries, userQueries]);
 
+  const internProfileById = useMemo(() => {
+    const map = new Map<string, (typeof profileQueries)[number]["data"]>();
+    internIds.forEach((internId, index) => {
+      map.set(internId, profileQueries[index]?.data);
+    });
+    return map;
+  }, [internIds, profileQueries]);
+
   const viewingProfileQuery = useQuery({
     queryKey: ["profile", viewingInternId],
     queryFn: () => profileApi.getInternProfile(viewingInternId!),
@@ -72,17 +102,29 @@ export function ReviewApplicationsPage() {
   });
 
   const statusMutation = useMutation({
-    mutationFn: async ({ id, from, to }: { id: string; from: ApplicationStatus; to: ApplicationStatus }) => {
+    mutationFn: async ({
+      id,
+      from,
+      to,
+      reviewerNote,
+    }: {
+      id: string;
+      from: ApplicationStatus;
+      to: ApplicationStatus;
+      reviewerNote?: string;
+    }) => {
       // The backend enforces Submitted -> Reviewed -> Accepted/Rejected as a
       // strict state machine; a fresh application can't jump straight to
       // Accepted/Rejected, so pass through Reviewed first when needed.
       if (from === ApplicationStatus.Submitted && to !== ApplicationStatus.Reviewed) {
         await applicationsApi.updateApplicationStatus(id, { status: ApplicationStatus.Reviewed });
       }
-      return applicationsApi.updateApplicationStatus(id, { status: to });
+      return applicationsApi.updateApplicationStatus(id, { status: to, reviewerNote });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["applications", "all"] });
+      setDecision(null);
+      setFeedbackText("");
     },
     onError: (error) => toast.error(getApiErrorMessage(error, "Could not update the application.")),
   });
@@ -99,82 +141,92 @@ export function ReviewApplicationsPage() {
         <p className="text-muted-foreground">No one has applied to your projects yet.</p>
       )}
 
-      {myApplications.length > 0 && (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Intern</TableHead>
-                <TableHead>Project</TableHead>
-                <TableHead>Applied</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {myApplications.map((application) => {
-                const project = internships?.find((i) => i.id === application.projectId);
-                const isPending =
-                  application.status === ApplicationStatus.Submitted ||
-                  application.status === ApplicationStatus.Reviewed;
-                return (
-                  <TableRow key={application.id}>
-                    <TableCell className="font-medium">
-                      <button
-                        type="button"
-                        className="underline underline-offset-2"
-                        onClick={() => setViewingInternId(application.internId)}
-                      >
-                        {internDisplayNameById.get(application.internId) ?? application.internId}
-                      </button>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{project?.title ?? application.projectId}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {new Date(application.submittedAt).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{applicationStatusLabels[application.status]}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {isPending ? (
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            disabled={statusMutation.isPending}
-                            onClick={() =>
-                              statusMutation.mutate({
-                                id: application.id,
-                                from: application.status,
-                                to: ApplicationStatus.Rejected,
-                              })
-                            }
-                          >
-                            Reject
-                          </Button>
-                          <Button
-                            size="sm"
-                            disabled={statusMutation.isPending}
-                            onClick={() =>
-                              statusMutation.mutate({
-                                id: application.id,
-                                from: application.status,
-                                to: ApplicationStatus.Accepted,
-                              })
-                            }
-                          >
-                            Accept
-                          </Button>
-                        </div>
-                      ) : (
-                        <span className="text-sm text-muted-foreground">No action needed</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+      {applicationsByProject.length > 0 && (
+        <div className="space-y-6">
+          {applicationsByProject.map(({ projectId, project, applications: projectApplications }) => (
+            <div key={projectId} className="space-y-2">
+              <h2 className="text-lg font-semibold">{project?.title ?? "Unknown project"}</h2>
+              <div className="rounded-lg border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Intern</TableHead>
+                      <TableHead>Applied</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {projectApplications.map((application) => {
+                      const isPending =
+                        application.status === ApplicationStatus.Submitted ||
+                        application.status === ApplicationStatus.Reviewed;
+                      const internProfile = internProfileById.get(application.internId);
+                      return (
+                        <TableRow key={application.id}>
+                          <TableCell className="font-medium">
+                            <button
+                              type="button"
+                              className="flex items-center gap-2 underline underline-offset-2"
+                              onClick={() => setViewingInternId(application.internId)}
+                            >
+                              <UserAvatar
+                                pictureUrl={internProfile?.profilePictureUrl}
+                                gender={internProfile?.gender}
+                                size="sm"
+                              />
+                              {internDisplayNameById.get(application.internId) ?? application.internId}
+                            </button>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {new Date(application.submittedAt).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{applicationStatusLabels[application.status]}</Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {isPending ? (
+                              <div className="flex justify-end gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  disabled={statusMutation.isPending}
+                                  onClick={() =>
+                                    setDecision({
+                                      id: application.id,
+                                      from: application.status,
+                                      to: ApplicationStatus.Rejected,
+                                    })
+                                  }
+                                >
+                                  Reject
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  disabled={statusMutation.isPending}
+                                  onClick={() =>
+                                    setDecision({
+                                      id: application.id,
+                                      from: application.status,
+                                      to: ApplicationStatus.Accepted,
+                                    })
+                                  }
+                                >
+                                  Accept
+                                </Button>
+                              </div>
+                            ) : (
+                              <span className="text-sm text-muted-foreground">No action needed</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -188,10 +240,18 @@ export function ReviewApplicationsPage() {
             <p className="text-muted-foreground">This intern hasn't filled in their profile yet.</p>
           )}
           {viewingProfile && (
-            <div className="space-y-3 text-sm">
-              <div>
-                <p className="text-muted-foreground">Full name</p>
-                <p className="font-medium">{viewingProfile.fullName}</p>
+            <div className="space-y-4 text-sm">
+              <div className="flex items-center gap-3">
+                <UserAvatar
+                  pictureUrl={viewingProfile.profilePictureUrl}
+                  gender={viewingProfile.gender}
+                  size="lg"
+                  className="size-16"
+                />
+                <div>
+                  <p className="font-medium">{viewingProfile.fullName}</p>
+                  <p className="text-muted-foreground">{viewingProfile.gender === Gender.Female ? "Female" : "Male"}</p>
+                </div>
               </div>
               <div>
                 <p className="text-muted-foreground">School</p>
@@ -201,6 +261,18 @@ export function ReviewApplicationsPage() {
                 <p className="text-muted-foreground">Education level</p>
                 <p className="font-medium">{educationLevelLabels[viewingProfile.educationLevel]}</p>
               </div>
+              {viewingProfile.nationalIdNumber && (
+                <div>
+                  <p className="text-muted-foreground">National ID number</p>
+                  <p className="font-medium">{viewingProfile.nationalIdNumber}</p>
+                </div>
+              )}
+              {viewingProfile.passportNumber && (
+                <div>
+                  <p className="text-muted-foreground">Passport number</p>
+                  <p className="font-medium">{viewingProfile.passportNumber}</p>
+                </div>
+              )}
               <div>
                 <p className="text-muted-foreground">Skills</p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
@@ -218,6 +290,45 @@ export function ReviewApplicationsPage() {
               )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(decision)} onOpenChange={(open) => !open && setDecision(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {decision?.to === ApplicationStatus.Accepted ? "Accept application" : "Reject application"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <label htmlFor="feedback" className="text-sm text-muted-foreground">
+              Feedback for the intern (optional) — this will be emailed to them.
+            </label>
+            <Textarea
+              id="feedback"
+              rows={4}
+              value={feedbackText}
+              onChange={(e) => setFeedbackText(e.target.value)}
+              placeholder="e.g. Great profile, but we're looking for more experience with..."
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setDecision(null)} disabled={statusMutation.isPending}>
+              Cancel
+            </Button>
+            <Button
+              disabled={statusMutation.isPending}
+              onClick={() =>
+                decision &&
+                statusMutation.mutate({
+                  ...decision,
+                  reviewerNote: feedbackText.trim() || undefined,
+                })
+              }
+            >
+              Confirm {decision?.to === ApplicationStatus.Accepted ? "accept" : "reject"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

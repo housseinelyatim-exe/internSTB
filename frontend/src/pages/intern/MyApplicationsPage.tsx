@@ -43,6 +43,7 @@ export function MyApplicationsPage() {
                 <TableHead>Internship</TableHead>
                 <TableHead>Applied</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Feedback</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -61,6 +62,9 @@ export function MyApplicationsPage() {
                       <Badge variant={statusVariant(application.status)}>
                         {applicationStatusLabels[application.status]}
                       </Badge>
+                    </TableCell>
+                    <TableCell className="max-w-xs truncate text-muted-foreground" title={application.reviewerNote ?? undefined}>
+                      {application.reviewerNote ?? "—"}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link

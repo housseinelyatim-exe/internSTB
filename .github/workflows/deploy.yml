@@ -9,7 +9,21 @@ env:
   ECR_REGISTRY: 878235034144.dkr.ecr.eu-west-3.amazonaws.com
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run tests
+        run: dotnet test internSTB.sln --configuration Release
+
   build-and-push:
+    needs: test
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -103,3 +117,23 @@ jobs:
             kubectl rollout status deployment/gateway-api --timeout=120s
             kubectl rollout status deployment/recommendation-api --timeout=120s
             kubectl rollout status deployment/frontend --timeout=120s
+
+  smoke-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check frontend is reachable
+        run: curl -sf https://internstb.houssein.app/ -o /dev/null
+
+      - name: Check API gateway is reachable
+        run: curl -sf https://internstb.houssein.app/api/internships -o /dev/null
+
+      - name: Check SendGrid API key is valid
+        run: |
+          curl -sf -H "Authorization: Bearer ${{ secrets.SENDGRID_API_KEY }}" \
+            https://api.sendgrid.com/v3/scopes -o /dev/null
+
+      - name: Check Cloudinary credentials are valid
+        run: |
+          curl -sf -u "${{ secrets.CLOUDINARY_API_KEY }}:${{ secrets.CLOUDINARY_API_SECRET }}" \
+            "https://api.cloudinary.com/v1_1/${{ secrets.CLOUDINARY_CLOUD_NAME }}/usage" -o /dev/null

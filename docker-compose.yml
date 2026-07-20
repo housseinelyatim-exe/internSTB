@@ -61,6 +61,13 @@ services:
     environment:
       ConnectionStrings__Application: "Host=postgres;Port=5432;Database=internstb;Username=postgres;Password=postgres"
       RabbitMq__Host: "rabbitmq"
+    volumes:
+      # Mounts the host's AWS CLI credentials read-only so the S3-backed
+      # Profile/CV endpoints can construct their IAmazonS3 client locally —
+      # without this the container has no credential source at all (no IAM
+      # instance role like in prod) and every request to ProfileController
+      # 500s before any handler code runs, even ones that don't touch S3.
+      - ~/.aws:/root/.aws:ro
     ports:
       - "5075:8080"
     depends_on:

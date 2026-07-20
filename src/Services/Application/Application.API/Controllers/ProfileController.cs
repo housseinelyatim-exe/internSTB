@@ -8,7 +8,7 @@ namespace Application.API.Controllers;
 
 [ApiController]
 [Route("api/profile")]
-[Authorize(Roles = "Intern")]
+[Authorize]
 public class ProfileController : ControllerBase
 {
     private readonly InternProfileService _service;
@@ -22,6 +22,7 @@ public class ProfileController : ControllerBase
         Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet("me")]
+    [Authorize(Roles = "Intern")]
     public async Task<ActionResult<ProfileResponse>> GetMine()
     {
         var profile = await _service.GetByInternIdAsync(CurrentUserId);
@@ -29,6 +30,7 @@ public class ProfileController : ControllerBase
     }
 
     [HttpPut("me")]
+    [Authorize(Roles = "Intern")]
     public async Task<ActionResult<ProfileResponse>> Upsert(UpdateProfileRequest request)
     {
         try
@@ -42,6 +44,7 @@ public class ProfileController : ControllerBase
     }
 
     [HttpPut("me/cv")]
+    [Authorize(Roles = "Intern")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ProfileResponse>> SetCv(IFormFile file)
     {
@@ -57,5 +60,13 @@ public class ProfileController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+    }
+
+    [HttpGet("{internId}")]
+    [Authorize(Roles = "Department,Admin")]
+    public async Task<ActionResult<ProfileResponse>> GetByInternId(Guid internId)
+    {
+        var profile = await _service.GetByInternIdAsync(internId);
+        return profile is null ? NotFound() : Ok(profile);
     }
 }

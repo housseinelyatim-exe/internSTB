@@ -18,6 +18,8 @@ spec:
           ports:
             - containerPort: 8080
           env:
+            - name: Cors__AllowedOrigins__0
+              value: "https://internstb.houssein.app"
             - name: ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address
               value: "http://identity-api:8080"
             - name: ReverseProxy__Clusters__internship-cluster__Destinations__destination1__Address

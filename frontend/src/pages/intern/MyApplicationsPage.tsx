@@ -1,0 +1,82 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import * as applicationsApi from "@/api/applications";
+import * as internshipsApi from "@/api/internships";
+import { applicationStatusLabels, ApplicationStatus } from "@/api/types";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+function statusVariant(status: ApplicationStatus): "secondary" | "outline" {
+  return status === ApplicationStatus.Accepted || status === ApplicationStatus.Rejected
+    ? "secondary"
+    : "outline";
+}
+
+export function MyApplicationsPage() {
+  const { data: applications, isLoading } = useQuery({
+    queryKey: ["applications", "mine"],
+    queryFn: applicationsApi.getMyApplications,
+  });
+
+  const { data: internships } = useQuery({
+    queryKey: ["internships"],
+    queryFn: internshipsApi.getInternships,
+  });
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">My Applications</h1>
+
+      {isLoading && <p className="text-muted-foreground">Loading applications...</p>}
+
+      {!isLoading && applications?.length === 0 && (
+        <p className="text-muted-foreground">
+          You haven't applied to any internships yet — browse open internships to get started.
+        </p>
+      )}
+
+      {applications && applications.length > 0 && (
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Internship</TableHead>
+                <TableHead>Applied</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {applications.map((application) => {
+                const internship = internships?.find((i) => i.id === application.projectId);
+                return (
+                  <TableRow key={application.id}>
+                    <TableCell className="font-medium">
+                      {internship?.title ?? application.projectId}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {new Date(application.submittedAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusVariant(application.status)}>
+                        {applicationStatusLabels[application.status]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Link
+                        to={`/internships/${application.projectId}`}
+                        className="text-sm underline underline-offset-2"
+                      >
+                        View
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}

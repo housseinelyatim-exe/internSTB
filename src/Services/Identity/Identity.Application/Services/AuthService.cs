@@ -28,6 +28,9 @@ public class AuthService
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
+        if (request.Role != Role.Intern)
+            throw new UnauthorizedAccessException("Only Intern accounts can self-register. Department and Admin accounts are created by an administrator.");
+
         var existingUser = await _userRepository.GetByEmailAsync(request.Email);
         if (existingUser is not null)
             throw new InvalidOperationException("A user with this email already exists.");

@@ -10,15 +10,12 @@ import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Controller } from "react-hook-form";
 
 const registerSchema = z
   .object({
     email: z.string().min(1, "L'e-mail est requis").email("Saisissez un e-mail valide"),
     password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
     confirmPassword: z.string().min(1, "Veuillez confirmer votre mot de passe"),
-    role: z.union([z.literal(Role.Intern), z.literal(Role.Department)]),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Les mots de passe ne correspondent pas",
@@ -34,19 +31,15 @@ export function RegisterPage() {
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterForm>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: { role: Role.Intern },
-  });
+  } = useForm<RegisterForm>({ resolver: zodResolver(registerSchema) });
 
   async function onSubmit(values: RegisterForm) {
     try {
       const user = await registerUser({
         email: values.email,
         password: values.password,
-        role: values.role,
+        role: Role.Intern,
       });
       navigate(homePathForRole(user.role), { replace: true });
     } catch (error) {
@@ -59,32 +52,10 @@ export function RegisterPage() {
       <div className="space-y-4">
           <h1 className="text-2xl font-semibold">Créez votre compte</h1>
           <p className="text-sm text-muted-foreground">
-            Inscrivez-vous en tant que Stagiaire pour trouver des projets, ou en tant que Département pour en publier.
+            Inscrivez-vous en tant que Stagiaire pour trouver des projets et candidater.
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="role">Je suis un(e)</Label>
-              <Controller
-                control={control}
-                name="role"
-                render={({ field }) => (
-                  <Select
-                    value={String(field.value)}
-                    onValueChange={(value) => field.onChange(Number(value) as Role)}
-                  >
-                    <SelectTrigger id="role" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={String(Role.Intern)}>Stagiaire</SelectItem>
-                      <SelectItem value={String(Role.Department)}>Département</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-
             <div className="space-y-1.5">
               <Label htmlFor="email">E-mail</Label>
               <Input id="email" type="email" placeholder="vous@example.com" {...register("email")} />

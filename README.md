@@ -194,13 +194,14 @@ All routes are reached through the Gateway (`https://internstb.houssein.app/api/
 
 | Method | Path | Auth |
 |---|---|---|
-| POST | `/api/auth/register` | — |
+| POST | `/api/auth/register` | — (Intern only — Department/Admin rejected with 403) |
 | POST | `/api/auth/login` | — (rejects suspended accounts) |
 | POST | `/api/auth/forgot-password` | — |
 | POST | `/api/auth/reset-password` | — |
 | PUT | `/api/auth/change-password` | Authenticated |
 | GET | `/api/users/{id}` | — (internal lookup, no role restriction) |
 | GET | `/api/users` | Admin |
+| POST | `/api/users` | Admin — creates a Department or Admin account directly |
 | PUT | `/api/users/{id}/status` | Admin (can't suspend self) |
 
 ### Internship.Service
@@ -381,7 +382,7 @@ kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
 
 - Real secrets (SendGrid/Cloudinary/AWS/DB keys) are never committed — local dev reads them from a gitignored `.env` via `docker-compose.yml`, production reads them from a Kubernetes `Secret` (`internstb-secrets`).
 - Passwords are hashed (never stored in plaintext); password-reset tokens are hashed before storage, single-use, and expire after 30 minutes.
-- Admin accounts have no self-registration path in the UI, but the backend does not currently block a direct `POST /api/auth/register` with `role: 0` — a known gap, not yet closed.
+- `POST /api/auth/register` only ever creates Intern accounts — the backend rejects any other role (403). Department and Admin accounts have no self-registration path anywhere; they can only be created by an existing Admin via `POST /api/users` (Admin-only), surfaced in the frontend as "Créer un compte" on the Manage Accounts page.
 - Suspended accounts (`IsActive = false`) are rejected at login with a clear message; an Admin cannot suspend their own account.
 
 ---
@@ -394,4 +395,4 @@ kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
 - **Monitoring:** Prometheus + Grafana live on the cluster.
 - **TLS:** live via cert-manager + Let's Encrypt on `internstb.houssein.app`.
 - **Localization:** frontend and outbound emails are fully in French.
-- **Known gaps:** no seeded/protected Admin bootstrap flow (see [Security & configuration](#security--configuration)); RabbitMQ has no persistent volume in k8s, so undelivered durable messages don't survive a pod restart; real unit/integration test coverage is minimal (CI runs `dotnet test` but most `.Tests` projects are still scaffolds).
+- **Known gaps:** RabbitMQ has no persistent volume in k8s, so undelivered durable messages don't survive a pod restart; real unit/integration test coverage is minimal (CI runs `dotnet test` but most `.Tests` projects are still scaffolds).

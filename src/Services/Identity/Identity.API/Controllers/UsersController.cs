@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Identity.Application.Interfaces;
+using Identity.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,10 +11,12 @@ namespace Identity.API.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly IUserRepository _repository;
+    private readonly IPasswordHasher _passwordHasher;
 
-    public UsersController(IUserRepository repository)
+    public UsersController(IUserRepository repository, IPasswordHasher passwordHasher)
     {
         _repository = repository;
+        _passwordHasher = passwordHasher;
     }
 
     private Guid CurrentUserId =>
@@ -37,6 +40,27 @@ public class UsersController : ControllerBase
         return Ok(users.Select(u => new UserSummaryResponse(u.Id, u.Email, u.Role.ToString(), u.IsActive)));
     }
 
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<UserSummaryResponse>> Create(CreateAccountRequest request)
+    {
+        var existing = await _repository.GetByEmailAsync(request.Email);
+        if (existing is not null)
+            return Conflict(new { message = "A user with this email already exists." });
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = request.Email,
+            PasswordHash = _passwordHasher.Hash(request.Password),
+            Role = request.Role,
+            CreatedAt = DateTime.UtcNow
+        };
+        await _repository.AddAsync(user);
+
+        return Ok(new UserSummaryResponse(user.Id, user.Email, user.Role.ToString(), user.IsActive));
+    }
+
     [HttpPut("{id}/status")]
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<UserSummaryResponse>> SetStatus(Guid id, SetUserStatusRequest request)
@@ -58,3 +82,5 @@ public class UsersController : ControllerBase
 public record UserSummaryResponse(Guid Id, string Email, string Role, bool IsActive);
 
 public record SetUserStatusRequest(bool IsActive);
+
+public record CreateAccountRequest(string Email, string Password, Role Role);

@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import type { Role } from "./types";
 
 export interface UserSummary {
   id: string;
@@ -31,5 +32,10 @@ export async function getAllUsers(): Promise<UserSummary[]> {
 
 export async function setUserStatus(id: string, isActive: boolean): Promise<UserSummary> {
   const { data } = await apiClient.put<UserSummary>(`/api/users/${id}/status`, { isActive });
+  return data;
+}
+
+export async function createAccount(email: string, password: string, role: Role): Promise<UserSummary> {
+  const { data } = await apiClient.post<UserSummary>("/api/users", { email, password, role });
   return data;
 }

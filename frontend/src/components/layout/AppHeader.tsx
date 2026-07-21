@@ -61,7 +61,7 @@ export function AppHeader() {
   }
 
   return (
-    <header className="flex items-center justify-between border-b px-8 py-3">
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b bg-background/80 px-8 py-3 backdrop-blur-md">
       <div className="flex items-center gap-3">
         <Logo />
         {user.role === Role.Admin && (
